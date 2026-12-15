@@ -1,5 +1,6 @@
 /* MEGASTRUCTURE - police.js: furia policial (5 barras), carros de policia, sirene e minimapa 3D. Carregar por ULTIMO. */
 (()=>{
+console.log('police.js v3: SEM minimapa, SEM HUD de barras');
 const C=CITY,TAU=Math.PI*2,CS=44,KMIN=-9,KMAX=10,UB=new T.BoxGeometry(1,1,1);
 const inCity=(x,z)=>!C.isWild(Math.floor(x/CS),Math.floor(z/CS));
 let heat=0,stars=0,quiet=0,spawnT=2,flip=0,flipT=0,mmT=0,zoom=1,ma=0,spd=0,lx=0,lz=0,lvy=0,nearCar=999,nearCop=999,vol=1,volT=0,sph=0,hudOn=0,lastSig='';
@@ -17,7 +18,8 @@ document.querySelectorAll('#pmm').forEach(e=>e.remove());
 document.head.appendChild(st);
 const pst=document.createElement('div');pst.id='pst';const bars=[];
 for(let i=0;i<5;i++){const a=document.createElement('i'),b=document.createElement('b');a.appendChild(b);pst.appendChild(a);bars.push(b)}
-document.body.appendChild(pst);
+/* HUD de barras desativado */
+document.querySelectorAll('#pst').forEach(e=>e.remove());
 /* ---------- sirene (sintetizada) ---------- */
 let au=null;
 function siren(v,fast,dt){
@@ -121,11 +123,7 @@ function tick(t,dt){
  /* sirene */
  const sv=cars.length&&stars>=3?Math.pow(Math.max(0,1-nearCar/130),1.6):0;
  if(sv>.01||au){siren(sv,stars>=5,dt)}
- /* HUD de furia */
- const hi=stars>=3,per=1.2/(stars||1),on=stars>0||heat>.05;
- pst.style.display=on?'flex':'none';
- if(on){const sig=heat.toFixed(2)+hi+flip;if(sig!=lastSig){lastSig=sig;for(let i=0;i<5;i++)bars[i].style.transform='scaleX('+Math.max(0,Math.min(1,heat-i))+')';pst.dataset.c=hi?(flip?'r':'b'):'a'}
-  pst.style.opacity=stars==0?.7:(Math.sin(t*TAU/per)>-.25?1:.2)}
+ /* HUD de furia desativado */
  }
 const ot=C.tick;C.tick=(t,dt)=>{ot(t,dt);try{tick(t,dt)}catch(e){console.error('police',e)}};
 })();
