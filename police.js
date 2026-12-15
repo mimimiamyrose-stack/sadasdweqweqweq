@@ -128,8 +128,8 @@ C.addWanted=n=>{heat=Math.min(5.99,heat+(n||1)*.7);quiet=0};
 for(const f of['die','sleep','startWorld']){const o=C[f];C[f]=function(){heat=0;stars=0;clearAll();return o.apply(this,arguments)}}
 function tick(t,dt){
  if(!C.ready||typeof started=='undefined'||!started||C.cin)return;
- dt=Math.min(dt,.1);if(!mm)buildMM();
- if(!hudOn){hudOn=1;mm.box.style.display='block'}
+ dt=Math.min(dt,.1);
+ /* minimapa 3D desativado */
  const inC=inCity(P.x,P.z);spd=Math.hypot(P.x-lx,P.z-lz)/Math.max(dt,.001);lx=P.x;lz=P.z;if(spd>60)spd=0;
  flipT-=dt;if(flipT<=0){flipT=.3;flip^=1}
  volT-=dt;if(volT<=0){volT=1;vol=hv()}
@@ -169,7 +169,6 @@ function tick(t,dt){
  pst.style.display=on?'flex':'none';
  if(on){const sig=heat.toFixed(2)+hi+flip;if(sig!=lastSig){lastSig=sig;for(let i=0;i<5;i++)bars[i].style.transform='scaleX('+Math.max(0,Math.min(1,heat-i))+')';pst.dataset.c=hi?(flip?'r':'b'):'a'}
   pst.style.opacity=stars==0?.7:(Math.sin(t*TAU/per)>-.25?1:.2)}
- /* minimapa (20 fps) */
- mmT+=dt;if(mmT>=.05){drawMM(mmT);mmT=0}}
+ }
 const ot=C.tick;C.tick=(t,dt)=>{ot(t,dt);try{tick(t,dt)}catch(e){console.error('police',e)}};
 })();
