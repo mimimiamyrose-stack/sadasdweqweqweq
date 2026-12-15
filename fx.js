@@ -98,7 +98,7 @@ function strike(dist,az){
  for(let i=0;i<=n;i++){main.push([cx+r[0]*x,y,cz+r[2]*x]);y-=(172-yb)/n;x+=rnd(-1,1)*dist*.045}
  ribbon(main,dist*.012,pos,r);
  for(let k=0;k<3;k++){const s=main[2+(Math.random()*(n-5)|0)],br=[s],dir=rnd(-1,1)>0?1:-1;let bx=0,by=s[1];for(let i=0;i<6;i++){bx+=dir*rnd(.4,1.4)*dist*.03;by-=rnd(4,9);br.push([s[0]+r[0]*bx,by,s[2]+r[2]*bx])}ribbon(br,dist*.006,pos,r)}
- const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));
+ FX.bolt=[cx,cz];const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));
  const mat=new T.MeshBasicMaterial({color:0xd6e8ff,transparent:true,blending:T.AdditiveBlending,depthWrite:false,fog:false,side:T.DoubleSide});
  const m=new T.Mesh(g,mat);m.frustumCulled=false;m.userData.keep=1;sc.add(m);bolts.push({m,t:0});
  const inside=!!C.inside,k=inside?.3:1;flashT=0;flashV=k;
@@ -113,7 +113,7 @@ function stormTick(dt,t){
  if(!FX.storm||C.cin||!C.ready)return;
  const rn=C.rain||0;if(rn<.4){nextStrike=Math.max(nextStrike,3);return}
  nextStrike-=dt;if(nextStrike<=0){nextStrike=rnd(8,24)*(1.35-rn*.6);strike();if(Math.random()<.3)setTimeout(()=>{if(C.rain>.5)strike()},rnd(500,1400))}}
-const flashNow=()=>flashT>=0?envF(flashT)*flashV:0;
+const flashNow=()=>flashT>=0?envF(flashT)*flashV:0;FX.flash=flashNow;
 
 /* ---------- visão longa: chunks distantes em LOD (só silhueta de prédios) ---------- */
 const FR=MOB?4:6,farG=new T.Group(),farM=new Map();let farQ=[],fcx=NaN,fcz=NaN,farT=0,farGround=null;farG.userData.keep=1;farG.userData.far=1;sc.add(farG);
