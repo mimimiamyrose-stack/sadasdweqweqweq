@@ -119,13 +119,21 @@ function ctx(){
  return A}
 function b64buf(s){const b=atob(s),n=b.length,u=new Uint8Array(n);for(let i=0;i<n;i++)u[i]=b.charCodeAt(i);return u.buffer}
 function startMusic(){
- if(musStarted||musLoading||!ctx())return;musLoading=true;
+ if(musOff||musStarted||musLoading||!ctx())return;musLoading=true;
  const done=buf=>guard('música',()=>{
-  if(musStarted)return;const s=A.createBufferSource();s.buffer=buf;s.loop=true;s.loopStart=LOOP_START;s.loopEnd=LOOP_START+LOOP_LEN;
+  if(musStarted||musOff)return;const s=A.createBufferSource();s.buffer=buf;s.loop=true;s.loopStart=LOOP_START;s.loopEnd=LOOP_START+LOOP_LEN;
   s.connect(musG);s.start(0);musStarted=true;MEGA.musSrc=s});
  const ab=b64buf(window.MEGA_MUSIC_B64||MUSIC_B64);
  try{const p=A.decodeAudioData(ab,done,e=>console.error('V13 decode',e));p&&p.then&&p.then(done).catch(()=>{})}catch(e){console.error('V13 decode',e)}}
 const MEGA=window.MEGAV13={};
+/* JOGAR / CONTINUAR / NOVO JOGO: a música some na hora com fade out e para de vez */
+let musOff=false;
+function fadeOutMusic(sec){
+ if(musOff)return;musOff=true;if(!A||!musG)return;
+ const t=A.currentTime;musG.gain.cancelScheduledValues(t);musG.gain.setValueAtTime(musG.gain.value,t);musG.gain.linearRampToValueAtTime(0,t+sec);
+ const s=MEGA.musSrc;if(s)try{s.stop(t+sec+.05)}catch(e){}}
+MEGA.fadeOutMusic=fadeOutMusic;
+['go','newg'].forEach(id=>{const b=document.getElementById(id);b&&b.addEventListener('click',()=>fadeOutMusic(1.2),true)});
 function resume(){if(!A)ctx();if(A&&A.state!=='running')A.resume&&A.resume().catch&&A.resume().catch(()=>{});startMusic();startCity()}
 ['pointerdown','touchstart','mousedown','keydown'].forEach(ev=>addEventListener(ev,resume,{passive:true,capture:true}));
 document.addEventListener('visibilitychange',()=>{if(!A)return;if(document.hidden)A.suspend&&A.suspend();else A.resume&&A.resume()});
@@ -213,7 +221,7 @@ setInterval(()=>{
  if(!A)return;
  guard('vol',()=>{
   const V=(typeof SFX!=='undefined'&&SFX.V)||{m:1,mu:.55,am:.8},duck=mmode=='sad'?.35:mmode=='cine'?.6:mmode=='tense'?.5:1;
-  musG.gain.setTargetAtTime(.6*(V.m==null?1:V.m)*((V.mu==null?.55:V.mu)/.55)*duck,A.currentTime,.6);
+  if(!musOff)musG.gain.setTargetAtTime(.6*(V.m==null?1:V.m)*((V.mu==null?.55:V.mu)/.55)*duck,A.currentTime,.6);
   const cl=cityLevel();
   cityG.gain.setTargetAtTime(.9*(V.m==null?1:V.m)*(V.am==null?.8:V.am)*cl.l,A.currentTime,.8);
   if(cityLP)cityLP.frequency.setTargetAtTime(cl.f,A.currentTime,.5)})},250);
