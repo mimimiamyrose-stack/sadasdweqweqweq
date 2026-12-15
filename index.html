@@ -164,9 +164,14 @@ function mrg(g){g.updateMatrixWorld(true);const gr=new Map(),rm=[],v=new T.Vecto
 function pk(c,x,y,z,id){const m=new T.Group(),w=wm(id);w.rotation.z=1.57;m.add(w);m.rotation.y=Math.random()*6.28;m.position.set(x,y-.8,z);c.g.add(m);c.pk.push({m,x,y,z,id})}
 function gen(cx,cy,cz){return CITY.gen(cx,cy,cz)}
 const P={x:22,y:0,z:22,vy:0,hp:100},inv=[0],PR=[],K={};let vx=0,vz=0,ogp=0,ms2=.002,drox=0,lh=100,out=0,smode=0,arm=0,sv=0,car=null,fs=0,na=5,cam3=0,ph=0,dT=0,dvx=0,dvz=0,dcd=0,tcd=0,sw=0,vid=-1,note='',nt=0,yaw=0,pitch=0,cur=0,kills=0,opened=0,on=0,dead=0,nx=0,lcx=NaN,lcz=NaN,lcy=NaN,up=0,pl=0,lt=performance.now()/1000,NC=[],NB=[],fire=0,jmp=0,jx=0,jy=0,nm='';
-const gnd=(x,z,y,r)=>{let m=-1e9;for(const b of NB)if(x>b.x0-r&&x<b.x1+r&&z>b.z0-r&&z<b.z1+r&&b.y1<=y+.6&&b.y1>m)m=b.y1;return m};
-const blk=(x,y,z,r)=>NB.some(b=>x>b.x0-r&&x<b.x1+r&&z>b.z0-r&&z<b.z1+r&&b.y0<y+1.7&&b.y1>y+.6);
-const hit=p=>NB.some(b=>p.x>b.x0&&p.x<b.x1&&p.y>b.y0&&p.y<b.y1&&p.z>b.z0&&p.z<b.z1);
+const gnd0=(x,z,y,r)=>{let m=-1e9;for(const b of NB)if(x>b.x0-r&&x<b.x1+r&&z>b.z0-r&&z<b.z1+r&&b.y1<=y+.6&&b.y1>m)m=b.y1;return m};
+const blk0=(x,y,z,r)=>NB.some(b=>x>b.x0-r&&x<b.x1+r&&z>b.z0-r&&z<b.z1+r&&b.y0<y+1.7&&b.y1>y+.6);
+const hit0=p=>NB.some(b=>p.x>b.x0&&p.x<b.x1&&p.y>b.y0&&p.y<b.y1&&p.z>b.z0&&p.z<b.z1);
+/* ponte de colisão: perf.js troca por versões com spatial hashing (com verificação); sem ele, usa as originais */
+const MP={gnd:gnd0,blk:blk0,hit:hit0,gnd0,blk0,hit0};
+const gnd=(x,z,y,r)=>MP.gnd(x,z,y,r),blk=(x,y,z,r)=>MP.blk(x,y,z,r),hit=p=>MP.hit(p);
+
+
 const mv=(o,dx,dz,r)=>{if(!blk(o.x+dx,o.y,o.z,r))o.x+=dx;if(!blk(o.x,o.y,o.z+dz,r))o.z+=dz};
 function dash(){const t=performance.now()/1000;if(!(ab.dash||xa.dash||CL.dash)||t<dcd)return;dcd=t+1.2;dT=.18;let mx=(K.KeyD?1:0)-(K.KeyA?1:0)+jx,my=(K.KeyW?1:0)-(K.KeyS?1:0)-jy;if(!mx&&!my)my=1;const hy=Math.hypot(mx,my);mx/=hy;my/=hy;dvx=(Math.cos(yaw)*mx-Math.sin(yaw)*my)*45;dvz=(-Math.sin(yaw)*mx-Math.cos(yaw)*my)*45}
 function tp(){const t=performance.now()/1000;if(!(ab.tp||xa.tp||CL.tp)||t<tcd)return;for(let k=20;k>3;k-=2){const x=P.x-Math.sin(yaw)*k,z=P.z-Math.cos(yaw)*k,g=gnd(x,z,P.y+3,.3);if(g>-1e8&&!blk(x,Math.max(P.y,g),z,.4)){P.x=x;P.z=z;P.y=Math.max(P.y,g);tcd=t+4;return}}}
@@ -1003,4 +1008,4 @@ refreshDoll();applyCfg();screen('home');showTouch();
 addEventListener('DOMContentLoaded',()=>loop());
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&on&&!dead&&!editing)try{openMenu()}catch(e){}});
 </script><script src="duke_weapons.js"></script><script src="duke_new.js"></script>
-<script src="extra.js"></script><script src="city_world.js"></script><script src="city_int.js"></script><script src="city_npc.js"></script><script src="city_r6.js"></script><script src="city_talk.js"></script><script src="city_quest.js"></script><script src="city_veh.js"></script><script src="city_cine.js"></script><script src="city_ui.js"></script><script src="city_main.js"></script><script src="city_wild.js"></script><script src="city_wild2.js"></script><script src="city_wild3.js"></script><script src="city_wild4.js"></script><script src="city_wild5.js"></script><script src="city_gear.js"></script><script src="hotel.js"></script><script src="fx.js"></script><script src="DuperEffects.js"></script></body></html>
+<script src="extra.js"></script><script src="city_world.js"></script><script src="city_int.js"></script><script src="city_npc.js"></script><script src="city_r6.js"></script><script src="city_talk.js"></script><script src="city_quest.js"></script><script src="city_veh.js"></script><script src="city_cine.js"></script><script src="city_ui.js"></script><script src="city_main.js"></script><script src="city_wild.js"></script><script src="city_wild2.js"></script><script src="city_wild3.js"></script><script src="city_wild4.js"></script><script src="city_wild5.js"></script><script src="city_gear.js"></script><script src="hotel.js"></script><script src="fx.js"></script><script src="DuperEffects.js"></script><script src="perf.js"></script></body></html>
