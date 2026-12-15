@@ -1,9 +1,9 @@
 /* MEGASTRUCTURE - police.js: furia policial (5 barras), carros de policia, sirene e minimapa 3D. Carregar por ULTIMO. */
 (()=>{
-console.log('police.js v3: SEM minimapa, SEM HUD de barras');
+console.log('police.js v5: moderado + HUD de barras');
 const C=CITY,TAU=Math.PI*2,CS=44,KMIN=-9,KMAX=10,UB=new T.BoxGeometry(1,1,1);
 const inCity=(x,z)=>!C.isWild(Math.floor(x/CS),Math.floor(z/CS));
-let heat=0,stars=0,quiet=0,spawnT=2,flip=0,flipT=0,mmT=0,zoom=1,ma=0,spd=0,lx=0,lz=0,lvy=0,nearCar=999,nearCop=999,vol=1,volT=0,sph=0,hudOn=0,lastSig='';
+let heat=0,stars=0,quiet=0,spawnT=2,flip=0,flipT=0,mmT=0,zoom=1,ma=0,spd=0,lx=0,lz=0,lvy=0,nearCar=999,nearCop=999,vol=1,volT=0,sph=0,hudOn=0,lastSig='',prov=0;
 const cars=[],dir=new T.Vector3();
 const hv=()=>{try{const v=JSON.parse(localStorage.getItem('mega_vol')||'{}');return(v.m==null?1:v.m)*(v.sf==null?1:v.sf)}catch(e){return 1}};
 /* ---------- CSS + HUD ---------- */
@@ -18,8 +18,8 @@ document.querySelectorAll('#pmm').forEach(e=>e.remove());
 document.head.appendChild(st);
 const pst=document.createElement('div');pst.id='pst';const bars=[];
 for(let i=0;i<5;i++){const a=document.createElement('i'),b=document.createElement('b');a.appendChild(b);pst.appendChild(a);bars.push(b)}
-/* HUD de barras desativado */
-document.querySelectorAll('#pst').forEach(e=>e.remove());
+/* HUD de barras de procurado */
+document.querySelectorAll('#pst').forEach(e=>e.remove());document.body.appendChild(pst);
 /* ---------- sirene (sintetizada) ---------- */
 let au=null;
 function siren(v,fast,dt){
@@ -83,8 +83,8 @@ function clearAll(){while(cars.length)rmCar(0);for(const c of NC)for(let i=c.en.
 /* ---------- regras: hostilidade e crimes ---------- */
 const oh=C.hostile;
 C.hostile=e=>e.cop?true:(C.KINDS[e.kind]&&inCity(e.x,e.z))?false:oh(e);
-C.addWanted=n=>{heat=Math.min(5.99,heat+(n||1)*.7);quiet=0};
-for(const f of['die','sleep','startWorld']){const o=C[f];C[f]=function(){heat=0;stars=0;clearAll();return o.apply(this,arguments)}}
+C.addWanted=n=>{if(!prov)return;heat=Math.min(5.99,heat+(n||1)*.7);quiet=0};
+for(const f of['die','sleep','startWorld']){const o=C[f];C[f]=function(){heat=0;stars=0;prov=0;clearAll();return o.apply(this,arguments)}}
 function tick(t,dt){
  if(!C.ready||typeof started=='undefined'||!started||C.cin)return;
  dt=Math.min(dt,.1);
@@ -100,16 +100,13 @@ function tick(t,dt){
    if(stars<3){e._l=(e._l||0)+dt;if(e._l>25||(e._l>10&&d>35)){c.g.remove(e.m);c.en.splice(i,1)}}continue}
   if(e.hp<=0||!inCity(e.x,e.z))continue;
   e.pol=1;e.ag=0;
-  if(e._h!=null&&e.hp<e._h-.5&&d<40)add+=.8;e._h=e.hp;
-  if(!inC)continue;
-  if(d<14&&spd>5.8&&(-Math.sin(e.fy)*dx-Math.cos(e.fy)*dz)/d>.2)add+=.55*dt;
-  if(jump&&d<12)add+=.45;
-  if(e.vic&&e.vic.alive!==false&&!e.vic.gone&&d<22&&(-vx*dx-vz*dz)/d/vl>.55)add+=.3*dt}
+  if(e._h!=null&&e.hp<e._h-.5&&d<40){add+=.8;prov=1}e._h=e.hp;
+  }
  const ps=stars;
  if(add>0){heat=Math.min(5.99,heat+add);quiet=0}else{quiet+=dt;
   const near=Math.min(nearCop,nearCar);if(heat>0&&quiet>(stars>=3?8:4)&&near>50)heat=Math.max(0,heat-dt*(stars>=3?.22:.18))}
  if(!inC&&heat>0)heat=Math.max(0,heat-dt*.4);
- stars=Math.floor(heat);
+ stars=Math.floor(heat);if(heat<=0)prov=0;
  if(stars>=3&&ps<3){spawnT=Math.min(spawnT,1.2);C.note&&C.note('A polícia está atrás de você!',3000)}
  if(stars==0&&ps>0&&C.note)C.note('Você despistou a polícia',2500);
  /* carros */
@@ -123,7 +120,12 @@ function tick(t,dt){
  /* sirene */
  const sv=cars.length&&stars>=3?Math.pow(Math.max(0,1-nearCar/130),1.6):0;
  if(sv>.01||au){siren(sv,stars>=5,dt)}
- /* HUD de furia desativado */
+ /* HUD de barras */
+ const sig=Math.floor(heat*20)+'|'+(stars>=3?flip:2);
+ if(sig!==lastSig){lastSig=sig;
+  pst.style.display=heat>0?'flex':'none';
+  pst.dataset.c=stars>=3?(flip?'r':'b'):'';
+  for(let i=0;i<5;i++)bars[i].style.transform='scaleX('+Math.max(0,Math.min(1,heat-i))+')'}
  }
 const ot=C.tick;C.tick=(t,dt)=>{ot(t,dt);try{tick(t,dt)}catch(e){console.error('police',e)}};
 })();
