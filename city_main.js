@@ -67,7 +67,7 @@ C.tick=(t,dt)=>{if(!C.ready||!started||C.cin)return;const S=C.S;S.played+=dt;
  C.mats();if(!sky)mkSky();sky.position.set(Math.round(P.x/60)*60,0,Math.round(P.z/60)*60);
  if(C.rain>0)rainStep(dt);else if(rainL)rainL.visible=false;
  C.rainT=(C.rainT||0)-dt;if(C.rainT<=0){C.rainT=40+Math.random()*80;C.rain=Math.random()<.35?0.05+Math.random()*.2:.45+Math.random()*.55;SFX.rain(C.rain)}
- if(C.drv)C.driveTick(dt,t);else{wp.style.visibility='';CHR.g.visible=!!cam3}
+ if(C.drv){C.driveTick(dt,t);if(typeof aimHide=="function")aimHide()}else{wp.style.visibility='';CHR.g.visible=!!cam3}
  /* carros deixados na rua entram nas colisões */
   whereAmI();const ins=C.inside?C.inside.name||C.inside.kind:null;if(ins!==lastIn){if(ins||lastIn)SFX.door();if(ins)C.areaTitle(C.inside.name||'Interior');lastIn=ins}
  /* ambiente sonoro */
