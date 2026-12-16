@@ -90,6 +90,27 @@ function mkDriver(kind){if(!C.mkR6)return null;const cfg=DRV[kind];
  cab.add(sw);
  const D={g:cab,sw,arm,cfg,del:0};aim(D,0);return D}
 
+/* ---------- 1ª PESSOA (tecla V): painel, relógio digital e câmera na altura dos olhos ---------- */
+const EYE={old:[.36,1.27,.04],hover:[0,1.15,.1]};
+const CKP={old:{c:[.36,1.15,.6],cs:[.34,.14],d:[[0,1.08,.82,1.5,.05,.34],[0,1.0,.97,1.5,.14,.08],[.36,1.245,.63,.42,.02,.1],[.36,1.15,.585,.38,.17,.02],[-.2,1.11,.8,.34,.03,.1],[0,1.355,.66,.22,.07,.04],[0,1.39,.7,.03,.06,.03]]},
+ hover:{c:[0,.95,.56],cs:[.3,.12],d:[[0,.9,.66,1.02,.05,.3],[0,.86,.8,1.02,.1,.08],[0,1.03,.58,.36,.02,.1],[0,.95,.545,.34,.15,.02]]}};
+const UBX=new T.BoxGeometry(1,1,1),ZN=new T.Vector3(0,0,1),ZT=new T.Vector3(0,.4,-1).normalize();
+function drawGauge(k,kmh,hp,mx){const x=k.x,f=Math.min(1,kmh/mx),cx=66,cy=64,r=46,a0=PI*.8;
+ x.fillStyle='#06080b';x.fillRect(0,0,256,112);
+ x.lineWidth=6;x.lineCap='round';x.strokeStyle='#232a33';x.beginPath();x.arc(cx,cy,r,a0,PI*2.2);x.stroke();
+ x.strokeStyle=f>.82?'#ff5a3a':'#35e8ff';if(f>.01){x.beginPath();x.arc(cx,cy,r,a0,a0+PI*1.4*f);x.stroke()}
+ x.lineWidth=2;x.strokeStyle='#6a7580';for(let i=0;i<=7;i++){const a=a0+PI*1.4*i/7;x.beginPath();x.moveTo(cx+cos(a)*(r-10),cy+sin(a)*(r-10));x.lineTo(cx+cos(a)*(r-18),cy+sin(a)*(r-18));x.stroke()}
+ const na=a0+PI*1.4*f;x.lineWidth=3;x.strokeStyle='#ffb22e';x.beginPath();x.moveTo(cx,cy);x.lineTo(cx+cos(na)*(r-14),cy+sin(na)*(r-14));x.stroke();
+ x.fillStyle='#ffb22e';x.beginPath();x.arc(cx,cy,5,0,TAU);x.fill();
+ x.textAlign='center';x.fillStyle='#fff';x.font='bold 40px monospace';x.fillText(Math.round(kmh),194,66);x.fillStyle='#7fe8ff';x.font='bold 14px monospace';x.fillText('KM/H',194,86);
+ x.fillStyle='#1c2229';x.fillRect(148,94,92,8);const h=Math.max(0,Math.min(1,hp/100));x.fillStyle=h>.5?'#5dff9a':h>.25?'#ffb22e':'#ff3a2f';x.fillRect(148,94,92*h,8);
+ k.t.needsUpdate=true}
+function mkCockpit(D,kind){const cf=CKP[kind],o=new T.Group(),dm=M('ckd',()=>st(0x15161a,.1,.85));
+ for(const b of cf.d){const m=new T.Mesh(UBX,dm);m.position.set(b[0],b[1],b[2]);m.scale.set(b[3],b[4],b[5]);o.add(m)}
+ const cv=document.createElement('canvas');cv.width=256;cv.height=112;const t=new T.CanvasTexture(cv);if(T.sRGBEncoding)t.encoding=T.sRGBEncoding;
+ const pl=new T.Mesh(new T.PlaneGeometry(cf.cs[0],cf.cs[1]),new T.MeshBasicMaterial({map:t}));pl.position.set(cf.c[0],cf.c[1],cf.c[2]);pl.quaternion.setFromUnitVectors(ZN,ZT);o.add(pl);
+ D.g.add(o);return{g:o,x:cv.getContext('2d'),t,key:'',mx:kind=='hover'?160:120}}
+
 /* ---------- cache, materiais, instâncias ---------- */
 const cache={},mats={},DS=T.DoubleSide;
 const get=(kind,q)=>{const k=kind+q;if(cache[k])return cache[k];const P=(kind=='hover'?hoverParts:oldParts)(q),o={g:{},tris:0};for(const n in P){if(P[n].p.length){const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P[n].p,3));g.setIndex(P[n].i);g.computeVertexNormals();o.g[n]=g;o.tris+=P[n].tris}}
@@ -162,8 +183,25 @@ C.driveTick=(dt,t)=>{const v=C.drv;if(!v)return;dt=Math.min(dt,.05);
  SFX.engineSet(v.v,maxV);
  /* câmera segue com atraso, mostra o deslize */
  let dh=v.h-v.ch;dh=Math.atan2(Math.sin(dh),Math.cos(dh));v.ch+=dh*Math.min(1,dt*5);
- yaw=v.h+Math.PI;const fx=Math.sin(v.ch),fz=Math.cos(v.ch),cd=8.5+sp*.08;
- cam.position.set(v.x-fx*cd,3.6+sp*.04,v.z-fz*cd);cam.lookAt(v.x+fx*4,1.4,v.z+fz*4);cam.fov+=(CFG.fov+sp*.35-cam.fov)*.08;cam.updateProjectionMatrix();
+ /* V alterna 1ª/3ª pessoa */
+ if(K.KeyV&&!v.kv){C.fpv=!C.fpv;v.lo=0;C.note&&C.note(C.fpv?'Câmera: 1ª pessoa (V)':'Câmera: 3ª pessoa (V)',1400)}v.kv=!!K.KeyV;
+ const D=m.userData.drv,fp=!!(C.fpv&&D);
+ if(D){const dl=D.g.children[0];if(dl&&dl.children[0]){dl.children[0].visible=!fp;dl.children[1].visible=!fp}if(D.ck)D.ck.g.visible=fp}
+ if(fp){
+  if(!D.ck){D.ck=mkCockpit(D,hov?'hover':'old')}D.ck.g.visible=true;
+  /* olhar em volta com o mouse/toque; volta suavemente ao centro */
+  v.lo=Math.max(-2.2,Math.min(2.2,(v.lo||0)+(v.ys==null?0:yaw-v.ys)));pitch=Math.max(-.7,Math.min(.6,pitch));
+  v.lo-=v.lo*Math.min(1,dt*1.1);pitch-=pitch*Math.min(1,dt*1.1);
+  v.ld=(v.ld||0)+(-v.yr*.12-(v.ld||0))*Math.min(1,dt*6);
+  const k=D.ck,kmh=Math.round(sp*3.6),key=kmh+'|'+Math.round(v.hp);if(k.key!=key){k.key=key;drawGauge(k,kmh,v.hp,k.mx)}
+  m.updateMatrixWorld(true);const e=EYE[hov?'hover':'old'];Va.set(e[0],e[1],e[2]);m.localToWorld(Va);
+  cam.rotation.set(pitch-m.rotation.x*.5,v.h+Math.PI+v.lo+v.ld,-m.rotation.z*.5,'YXZ');cam.position.copy(Va);
+  yaw=v.h+Math.PI+v.lo;v.ys=yaw;
+  cam.fov+=(CFG.fov+8+sp*.25-cam.fov)*.08;cam.updateProjectionMatrix();
+ }else{
+  v.lo=0;v.ys=null;yaw=v.h+Math.PI;const fx=Math.sin(v.ch),fz=Math.cos(v.ch),cd=8.5+sp*.08;
+  cam.position.set(v.x-fx*cd,3.6+sp*.04,v.z-fz*cd);cam.lookAt(v.x+fx*4,1.4,v.z+fz*4);cam.fov+=(CFG.fov+sp*.35-cam.fov)*.08;cam.updateProjectionMatrix();
+ }
  if(C.shake>0){cam.position.x+=(Math.random()-.5)*C.shake*.5;cam.position.y+=(Math.random()-.5)*C.shake*.5;C.shake-=dt*3}
  CHR.g.visible=false;fire=0;wp.style.visibility='hidden';C.drvSpd=sp*3.6};
 })();
