@@ -242,7 +242,7 @@ function mkCockpit(kind){const hov=kind=='hover',o=new T.Group(),e=EYE[kind],cx=
  /* console, câmbio e coifa */
  soft(P.pl,cx,-.55,.42,.22,.09,.42,32,12);
  P.le.lathe([[.062,0],[.05,.02],[.034,.028],[.037,.038],[.024,.05],[.026,.06],[.012,.075]],cx,-.51,.45,'y',28);
- tube(P.mt,[V(cx,-.45,.45),V(cx,-.39,.43),V(cx+.01,-.34,.41)],()=>.009,12,14);P.le.ell(cx+.01,-.325,.405,.032,.035,'y',28,16);
+ 
  for(const x of[-.055,.055])P.mt.torus(.03,.005,cx+x,-.502,.3,'y',28,8);
  /* porta-luvas */
  soft(P.pl,cx-W*.3,-.37,.605,.3,.11,.03,28,10);P.mt.box(cx-W*.3,-.33,.588,.06,.01,.008);
@@ -277,23 +277,41 @@ function mkCockpit(kind){const hov=kind=='hover',o=new T.Group(),e=EYE[kind],cx=
  for(const k in Q)tris+=add(sw,Q[k],k);
  /* mãos presas ao aro + antebraços que seguem o pulso */
  const hands=[],UP=V(0,0,0);let ht=[];
- for(const s of[1,-1]){const h=mkHand(s);ht.push(add(sw,h.sk,'skin')+add(sw,h.nl,'nail'));
+ for(const s of[1,-1]){const h=mkHand(s);const hg=new T.Group();o.add(hg);ht.push(add(hg,h.sk,'skin')+add(hg,h.nl,'nail'));
   const sg_=new G;tube(sg_,[V(0,0,0),V(0,.3,0),V(0,.7,0),V(0,1,0)],v=>.029+.022*v,20,12,.85,V(1,0,0));const arm=new T.Mesh(geoOf(sg_),mat.sl);o.add(arm);
   const cuff=new G;cuff.torus(.029,.007,0,0,0,'y',24,8);const cm=new T.Mesh(geoOf(cuff),mat.sl);o.add(cm);
-  hands.push({w:h.wrist,arm,cm,el:V(s*.3,-.56,.08)})}
+  hands.push({s,hg,w:h.wrist,arm,cm,el:V(s*.3,-.56,.08)})}
+ /* alavanca de câmbio (articulada) */
+ const lever=new T.Group();lever.position.set(cx,-.47,.45);{const rod=new G,kn=new G;tube(rod,[V(0,0,0),V(0,.07,-.022),V(0,.13,-.042)],()=>.009,12,14);kn.ell(0,.145,-.047,.032,.035,'y',28,16);lever.add(new T.Mesh(geoOf(rod),mat.mt),new T.Mesh(geoOf(kn),mat.le))}o.add(lever);
  /* telas */
  const screen=(w,h,pw,ph,pos)=>{const cv=document.createElement('canvas');cv.width=pw;cv.height=ph;const t=new T.CanvasTexture(cv);if(T.sRGBEncoding)t.encoding=T.sRGBEncoding;
-  const pl=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map:t}));pl.position.set(pos[0],pos[1],pos[2]);pl.quaternion.setFromUnitVectors(ZN,V(0,.25,-1).normalize());o.add(pl);return{x:cv.getContext('2d'),t,key:''}};
+  const pl=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map:t}));pl.position.set(pos[0],pos[1],pos[2]);pl.rotation.set(-Math.atan(.25),PI,0,'YXZ');o.add(pl);return{x:cv.getContext('2d'),t,key:''}};
  const a=screen(.28,.1225,512,224,[0,-.14,.6]),b=screen(.15,.055,256,96,[cx,-.33,.548]);
- const turn=d=>{const an=Math.max(-1.5,Math.min(1.5,d*.75));sw.rotation.z=an;tilt.updateMatrix();
-  for(const h of hands){UP.copy(h.w).applyAxisAngle(ZN,an).applyMatrix4(tilt.matrix);const v=UP.clone(),dir=h.el.clone().sub(v),L=dir.length();dir.normalize();
+ /* marchas em H: [lado, frente] (+lado = esquerda da tela) */
+ const GP={N:[0,0],1:[1,1],2:[1,-1],3:[0,1],4:[0,-1],5:[-1,1],R:[-1,-1]};
+ /* pose da mão direita sobre a bola do câmbio */
+ const A=PI-.48,nL=V(cos(A),sin(A),0),zL=V(0,0,1),nW=V(0,.98,-.2).normalize(),zW=V(0,.2,.98).normalize();
+ const basis=(n,z)=>new T.Matrix4().makeBasis(V(0,0,0).crossVectors(n,z),n,z);
+ const qK=new T.Quaternion().setFromRotationMatrix(basis(nW,zW).multiply(basis(nL,zL).transpose())),P0=nL.clone().multiplyScalar(WR);
+ const qT=new T.Quaternion(),qZ=new T.Quaternion(),ease=t=>{t=Math.max(0,Math.min(1,t));return t*t*(3-2*t)};
+ const turn=(d,sh,from,to)=>{const an=Math.max(-1.5,Math.min(1.5,d*.75));sw.rotation.z=an;
+  /* sh: 0..1 durante a troca; -1 parado */
+  const t=sh<0||sh==null?1:sh,a=GP[from]||GP.N,b=GP[to]||GP.N,m=ease((t-.3)/.4),mid=m<.5?[0,0]:[0,0],
+   p=m<.5?[a[0]+(mid[0]-a[0])*m*2,a[1]+(mid[1]-a[1])*m*2]:[mid[0]+(b[0]-mid[0])*(m*2-1),mid[1]+(b[1]-mid[1])*(m*2-1)];
+  lever.rotation.set(p[1]*.25,0,-p[0]*.2);
+  const reach=sh>=0?ease(t/.3)*(1-ease((t-.72)/.28)):0;
+  qT.setFromEuler(tilt.rotation);
+  for(const h of hands){h.hg.quaternion.copy(qT).multiply(qZ.setFromAxisAngle(ZN,an));h.hg.position.copy(tilt.position);
+   if(h.s<0&&reach>0){const knob=V(0,.145,-.047).applyQuaternion(lever.quaternion).add(lever.position).addScaledVector(nW,.014),gp=knob.sub(P0.clone().applyQuaternion(qK));
+    h.hg.position.lerp(gp,reach);h.hg.position.y+=sin(reach*PI)*.035;h.hg.quaternion.slerp(qK,reach)}
+   const v=h.w.clone().applyQuaternion(h.hg.quaternion).add(h.hg.position),dir=h.el.clone().sub(v),L=dir.length();dir.normalize();
    h.arm.position.copy(v);h.arm.quaternion.setFromUnitVectors(YU,dir);h.arm.scale.set(1,L,1);h.cm.position.copy(v).addScaledVector(dir,.014);h.cm.quaternion.copy(h.arm.quaternion)}};
- turn(0);
+ turn(0,-1);
  let lit=null;const base={};
- const light=v=>{if(v===lit)return;lit=v;lampM.color.setHex(v?0xfff1d0:0x3a3830);
-  for(const k of['pl','le','mt','st','skin','nail','sl']){const m=mat[k],e=base[k]||(base[k]=m.emissive.clone());m.emissive.copy(e);if(v)m.emissive.add(new T.Color(m.color).multiply(new T.Color(1,.82,.58)).multiplyScalar(k=='mt'?.3:k=='skin'||k=='nail'?.18:.85))}};
+ const light=v=>{if(v===lit)return;lit=v;lampM.color.setHex(v?0xb8a888:0x3a3830);
+  for(const k of['pl','le','mt','st','skin','nail','sl']){const m=mat[k],e=base[k]||(base[k]=m.emissive.clone());m.emissive.copy(e);if(v)m.emissive.add(new T.Color(m.color).multiply(new T.Color(1,.82,.58)).multiplyScalar(k=='mt'?.04:k=='skin'||k=='nail'?0:.22))}};
  return{g:o,a,b,turn,light,tris,handTris:ht,mx:hov?160:120}}
-function drawCluster(k,kmh,hp){const s=k.a,x=s.x,f=Math.min(1,kmh/k.mx),a0=PI*.75,sw=PI*1.5;
+function drawCluster(k,kmh,hp,gear,rpm){const s=k.a,x=s.x,f=Math.min(1,kmh/k.mx),a0=PI*.75,sw=PI*1.5;
  x.fillStyle='#05070a';x.fillRect(0,0,512,224);
  const dial=(cx,fr,max,step,label,val)=>{const g=x.createRadialGradient(cx,112,20,cx,112,104);g.addColorStop(0,'#1a2029');g.addColorStop(1,'#07090d');x.fillStyle=g;x.beginPath();x.arc(cx,112,104,0,TAU);x.fill();
   x.lineWidth=5;x.strokeStyle='#8d98a6';x.beginPath();x.arc(cx,112,102,0,TAU);x.stroke();x.textAlign='center';x.textBaseline='middle';x.font='bold 15px sans-serif';
@@ -301,9 +319,7 @@ function drawCluster(k,kmh,hp){const s=k.a,x=s.x,f=Math.min(1,kmh/k.mx),a0=PI*.7
   x.fillStyle='#dfe6ee';for(let i=0;i<=8;i+=step){const a=a0+sw*i/8;x.fillText(Math.round(max*i/8),cx+cos(a)*65,112+sin(a)*65)}
   const a=a0+sw*fr;x.strokeStyle='#ff6a2a';x.lineWidth=5;x.beginPath();x.moveTo(cx-cos(a)*14,112-sin(a)*14);x.lineTo(cx+cos(a)*84,112+sin(a)*84);x.stroke();x.fillStyle='#c9d0d8';x.beginPath();x.arc(cx,112,10,0,TAU);x.fill();
   x.fillStyle='#fff';x.font='bold 30px monospace';x.fillText(val,cx,163);x.font='bold 13px sans-serif';x.fillStyle='#7fe8ff';x.fillText(label,cx,188)};
- /* marchas simuladas para o conta-giros */
- const gear=kmh<1?0:Math.min(5,1+Math.floor(f*4.99)),rpm=kmh<1?.11:.25+.6*((f*4.99)%1);
- dial(112,f,k.mx,1,'km/h',kmh);dial(400,rpm,8,1,'x1000 rpm',gear||'N');
+  dial(112,f,k.mx,1,'km/h',kmh);dial(400,rpm,8,1,'x1000 rpm',gear);
  const h=Math.max(0,Math.min(1,hp/100));x.fillStyle='#dfe6ee';x.font='bold 13px sans-serif';x.fillText('MOTOR',256,70);
  for(let i=0;i<10;i++){x.fillStyle=i<Math.ceil(h*10)?(h>.5?'#5dff9a':h>.25?'#ffb22e':'#ff3a2f'):'#222a33';x.fillRect(232,184-i*11,48,8)}
  s.t.needsUpdate=true}
@@ -356,30 +372,45 @@ C.wheelAnim=(m,dist,steer)=>{const W=m.userData&&m.userData.W;if(!W)return;const
 const PAR={old:{L:2.9,ms:.5,grip:15,gh:6,acc:19,mv:23,drag:.1,gr:8,gb:1.3},hover:{L:3.0,ms:.46,grip:10,gh:4.5,acc:30,mv:36,drag:.06,gr:4.2,gb:1.1}};
 C.driveTick=(dt,t)=>{const v=C.drv;if(!v)return;dt=Math.min(dt,.05);
  const S=C.S,mech=1+.07*(S.skills.mecanico||0),hov=v.kind=='hover',p=PAR[hov?'hover':'old'],maxV=p.mv*mech,acc=p.acc*mech;
- if(v.vl==null){v.vl=0;v.yr=0;v.stw=0;v.ch=v.h;v.pit=0;v.rol=0}
+ if(v.vl==null){v.vl=0;v.yr=0;v.stw=0;v.ch=v.h;v.pit=0;v.rol=0;v.pv=0;v.rv=0;v.gear='N';v.gfrom='N';v.sh=-1;v.vis=0;v.ax=0}
  let th=(K.KeyW?1:0)-(K.KeyS?1:0)-jy,sx=(K.KeyD?1:0)-(K.KeyA?1:0)+jx;th=Math.max(-1,Math.min(1,th));sx=Math.max(-1,Math.min(1,sx));
- const sp=Math.abs(v.v),hb=!!K.Space;
- /* esterçamento suave, mais fechado em baixa velocidade */
- v.stw+=(sx*p.ms/(1+sp/11)-v.stw)*Math.min(1,dt*7);
- /* longitudinal: potência cai perto da velocidade máxima, freio forte ao inverter */
- let a=0;if(th>0)a=v.v<-.5?30:acc*Math.max(0,1-Math.max(0,v.v)/maxV);else if(th<0)a=v.v>.5?-30:-acc*.55*Math.max(0,1-Math.max(0,-v.v)/(maxV*.4));
- a-=v.v*(p.drag+(th?0:.5))+sg(v.v)*(th?.3:.9);if(hb)a-=sg(v.v)*Math.min(sp*3,16);
- v.v+=a*dt;v.v=Math.max(-maxV*.4,Math.min(maxV,v.v));
- /* guinada: bicicleta cinemática limitada pela aderência; freio de mão solta a traseira */
- const lim=(hb?p.gh:p.grip)/Math.max(sp,3),tg=v.v*Math.tan(v.stw)/p.L;let yt=Math.max(-lim,Math.min(lim,tg));if(hb&&sp>6)yt=Math.max(-lim*2.2,Math.min(lim*2.2,tg*1.3));
- v.yr+=(yt-v.yr)*Math.min(1,dt*(hb?4:9));v.h-=v.yr*dt;
- /* derrapagem: a velocidade do mundo gira mais devagar que a carroceria; aderência puxa o deslize de volta */
- v.vl-=v.v*v.yr*dt;v.vl-=v.vl*Math.min(1,(hb?p.gb:p.gr)*dt);
+ const sp=Math.abs(v.v),hb=!!K.Space,rain=C.rain||0;
+ /* câmbio de 5 marchas + ré */
+ const UPS=[0,.16,.32,.5,.7,9];let g=v.gear;
+ if(v.v<-.3||(th<0&&v.v<.3))g='R';else if(sp<.4&&th<=0)g='N';else{if(g=='N'||g=='R')g=1;const f=sp/maxV;if(v.sh<0){if(g<5&&f>UPS[g])g++;else if(g>1&&f<UPS[g-1]-.05)g--}}
+ if(g!==v.gear){v.gfrom=v.gear;v.gear=g;v.sh=0}
+ if(v.sh>=0){v.sh+=dt/.7;if(v.sh>=1)v.sh=-1}
+ const cut=v.sh>.2&&v.sh<.7&&typeof g=='number'&&g>1?.2:1;
+ /* volante: gira com velocidade limitada e fecha menos quanto mais rápido */
+ const want=sx*p.ms/(1+sp/16),rate=(sx?1.7:2.6)*dt;v.stw+=Math.max(-rate,Math.min(rate,want-v.stw));
+ v.vis+=(sx*.52-v.vis)*Math.min(1,dt*8);
+ /* motor, freio, atrito e arrasto */
+ const mu=1-.3*rain,pull=typeof g=='number'?[0,1,.86,.72,.6,.5][g]:1;let a=0;
+ if(th>0)a=v.v<-.3?16*mu*th:acc*.72*pull*th*cut*Math.max(0,1-Math.pow(Math.max(0,v.v)/maxV,4));
+ else if(th<0)a=v.v>.3?16*mu*th:acc*.4*th*Math.max(0,1+v.v/(maxV*.3));
+ const res=.35+(th?0:1.1)+sp*sp*(hov?.0012:.002)+(hb?7*mu:0);
+ const before=v.v;
+ /* pneus: ângulo de deriva por eixo, transferência de peso e derrapagem (4 sub-passos) */
+ const la=p.L/2,h_=dt/4,G0=p.grip*mu,tire=x=>sin(1.45*Math.atan(7*x));
+ for(let n=0;n<4;n++){const u=v.v,au=Math.max(Math.abs(u),3.5),load=Math.max(-.14,Math.min(.14,v.ax*.009)),
+   af=Math.atan2(v.vl+la*v.yr,au)-v.stw*(u<0?-1:1)*Math.min(1,Math.abs(u)/3.5),ar=Math.atan2(v.vl-la*v.yr,au),
+   Ff=-G0*(.49-load)*tire(af),Fr=-G0*(.53+load)*tire(ar)*(hb?.5:1);
+  v.vl+=(Ff*cos(v.stw)+Fr-u*v.yr)*h_;v.yr+=(la*(Ff*cos(v.stw)-Fr)/1.9)*h_;
+  let nv=u+(a+v.vl*v.yr*.5-Math.abs(Ff*sin(v.stw))*sg(u)*.6)*h_;const rs=res*h_;nv=Math.abs(nv)<=rs?0:nv-sg(nv)*rs;v.v=nv}
+ /* em baixa velocidade o carro segue exatamente as rodas */
+ const low=Math.max(0,1-Math.abs(v.v)/5);if(low>0){const k=Math.min(1,dt*12*low);v.yr+=(v.v*Math.tan(v.stw)/p.L-v.yr)*k;v.vl-=v.vl*k}
+ v.v=Math.max(-maxV*.3,Math.min(maxV,v.v));v.ax+=((v.v-before)/Math.max(dt,.001)-v.ax)*Math.min(1,dt*8);v.h-=v.yr*dt;
  let nx=v.x+(Math.sin(v.h)*v.v-Math.cos(v.h)*v.vl)*dt,nz=v.z+(Math.cos(v.h)*v.v+Math.sin(v.h)*v.vl)*dt,R=1.25;
- if(blk(nx,0,nz,R)){if(!blk(nx,0,v.z,R))nz=v.z;else if(!blk(v.x,0,nz,R))nx=v.x;else{nx=v.x;nz=v.z}const imp=Math.hypot(v.v,v.vl);if(imp>4){v.hp-=imp*.5;SFX.hit('metal');SFX.spark();C.shake=Math.min(1,imp/20);if(v.hp<=0){C.note('O carro está destruído — pegue outro!',4000);v.hp=15}}v.v*=-.25;v.vl*=.3}
+ if(blk(nx,0,nz,R)){if(!blk(nx,0,v.z,R))nz=v.z;else if(!blk(v.x,0,nz,R))nx=v.x;else{nx=v.x;nz=v.z}const imp=Math.hypot(v.v,v.vl);if(imp>4){v.hp-=imp*.5;SFX.hit('metal');SFX.spark();C.shake=Math.min(1,imp/20);if(v.hp<=0){C.note('O carro está destruído — pegue outro!',4000);v.hp=15}}v.v*=-.2;v.vl*=.3;v.yr*=.3}
  v.step=Math.hypot(nx-v.x,nz-v.z);v.x=nx;v.z=nz;P.x=nx;P.z=nz;P.y=0;P.vy=0;vx=vz=0;
  const spd=Math.hypot(v.v,v.vl);
  if(spd>7)for(const c of NC){for(const n of c.np)if(n.alive!==false&&Math.hypot(n.x-v.x,n.z-v.z)<2.2){n.state='down';n.alive=false;n.hits=99;SFX.hit('flesh');C.addWanted&&C.addWanted(1)}for(const e of c.en)if(e.hp>0&&Math.hypot(e.x-v.x,e.z-v.z)<e.w/2+1.9){e.hp-=spd*3;e.ag=1;SFX.hit('metal');v.v*=.7;SFX.spark()}}
- /* suspensão: caixa balança em aceleração, freada e curva */
- v.pit+=(-a*.0045-v.pit)*Math.min(1,dt*6);v.rol+=(Math.max(-.13,Math.min(.13,v.yr*v.v*.006+v.vl*.01))-v.rol)*Math.min(1,dt*6);
+ /* suspensão com mola e amortecedor: mergulha na freada, rola na curva */
+ {const pt=-v.ax*.0038,rt=Math.max(-.09,Math.min(.09,v.yr*v.v*.0055));
+  v.pv+=((pt-v.pit)*70-v.pv*9)*dt;v.pit+=v.pv*dt;v.rv+=((rt-v.rol)*60-v.rv*8)*dt;v.rol+=v.rv*dt}
  const m=v.m,bob=hov?.5+Math.sin(t*3)*.07:Math.sin(t*14)*.012*Math.min(1,sp/10);
  m.rotation.order='YXZ';m.position.set(v.x,bob,v.z);m.rotation.y=v.h;m.rotation.x=v.pit*(hov?1.4:1);m.rotation.z=v.rol*(hov?1.5:1);
- C.wheelAnim(m,hov?0:v.v*dt,v.stw);
+ C.wheelAnim(m,hov?0:v.v*dt,v.vis);
  SFX.engineSet(v.v,maxV);
  /* câmera segue com atraso, mostra o deslize */
  let dh=v.h-v.ch;dh=Math.atan2(Math.sin(dh),Math.cos(dh));v.ch+=dh*Math.min(1,dt*5);
@@ -395,7 +426,7 @@ C.driveTick=(dt,t)=>{const v=C.drv;if(!v)return;dt=Math.min(dt,.05);
   v.lo=Math.max(-2.2,Math.min(2.2,(v.lo||0)+(v.ys==null?0:yaw-v.ys)));pitch=Math.max(-.7,Math.min(.6,pitch));
   v.lo-=v.lo*Math.min(1,dt*1.1);pitch-=pitch*Math.min(1,dt*1.1);
   v.ld=(v.ld||0)+(-v.yr*.12-(v.ld||0))*Math.min(1,dt*6);
-  const k=D.ck,kmh=Math.round(sp*3.6),key=kmh+'|'+Math.round(v.hp);if(k.a.key!=key){k.a.key=key;drawCluster(k,kmh,v.hp)}drawRadio(k);k.turn(D.del);
+  const k=D.ck,kmh=Math.round(sp*3.6),f=sp/maxV,gi=typeof v.gear=='number'?v.gear:1,lo_=UPS[gi-1],hi_=Math.min(1,UPS[gi]),rpm=v.gear=='N'?.11+Math.max(0,th)*.3:.28+.58*Math.max(0,Math.min(1,(f-lo_*.7)/(hi_-lo_*.7))),key=kmh+'|'+Math.round(v.hp)+'|'+v.gear+'|'+Math.round(rpm*40);if(k.a.key!=key){k.a.key=key;drawCluster(k,kmh,v.hp,v.gear,rpm)}drawRadio(k);k.turn(D.del,v.sh,v.gfrom,v.gear);
   m.updateMatrixWorld(true);const e=EYE[hov?'hover':'old'];Va.set(e[0],e[1],e[2]);m.localToWorld(Va);
   cam.rotation.set(pitch-m.rotation.x*.5,v.h+Math.PI+v.lo+v.ld,-m.rotation.z*.5,'YXZ');cam.position.copy(Va);
   yaw=v.h+Math.PI+v.lo;v.ys=yaw;
