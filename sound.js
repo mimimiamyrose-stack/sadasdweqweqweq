@@ -143,4 +143,8 @@ function bell(f,t,v){const g=A.createGain();g.gain.setValueAtTime(.0001,t);g.gai
 function setVol(k,v){V[k]=v;try{localStorage.setItem('mega_vol',JSON.stringify(V))}catch(e){}if(!A)return;if(k=='m')M.gain.value=v;if(k=='mu')bMus.gain.value=v;if(k=='sf')bSfx.gain.value=v;if(k=='am')bAmb.gain.value=v}
 /* sons legados do código antigo */
 function legacy(f,d,v,ty,n){if(!ready)return;tone(f,d,{type:ty==='sawtooth'?'triangle':ty,v:Math.min(.2,v),to:f*.5});if(n)burst(d,{v:v*n*.4,f:1500})}
-return{init,V,shoot,hit,ricochet,step,jump,land,hurt,die,heart,pickup,coin,click,deny,quest,complete,levelup,door,ach,buy,sleep,horn,robStep,servo,alert,charge,robMelee,robShot,robLaser,robDie,beat,spark,blip,engine,engineSet,setZone,ambUpdate,rain,music,setVol,legacy,tone,burst,get ready(){return ready},get ctx(){return A}}})();
+function parry(){if(!ready)return;tone(2349,.55,{v:.1,type:'sine'});tone(3520,.5,{v:.07,type:'triangle',at:.012});tone(4699,.4,{v:.045,at:.024});tone(1568,.3,{to:3136,v:.06,type:'sine',at:.02});burst(.16,{f:7000,q:3,v:.09})}
+function parryMiss(){if(!ready)return;burst(.12,{f:1800,to:500,q:1,v:.07});tone(420,.12,{to:260,v:.04,type:'triangle'})}
+function dashS(){if(!ready)return;burst(.28,{f:600,to:3800,q:.9,v:.22});tone(220,.2,{to:90,v:.1,type:'triangle'})}
+function tpS(){if(!ready)return;tone(300,.35,{to:2400,v:.1,type:'sine'});tone(450,.35,{to:3600,v:.06,type:'triangle',at:.05});burst(.4,{f:2000,to:7000,q:2,v:.1});tone(2600,.25,{to:900,v:.08,at:.2})}
+return{init,V,shoot,hit,parry,parryMiss,dashS,tpS,ricochet,step,jump,land,hurt,die,heart,pickup,coin,click,deny,quest,complete,levelup,door,ach,buy,sleep,horn,robStep,servo,alert,charge,robMelee,robShot,robLaser,robDie,beat,spark,blip,engine,engineSet,setZone,ambUpdate,rain,music,setVol,legacy,tone,burst,get ready(){return ready},get ctx(){return A}}})();

@@ -1,6 +1,6 @@
-<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="theme-color" content="#14110e"><title>MEGASTRUCTURE</title><style>
-:root{--bg:#14110e;--fg:#c9bba5;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-html,body{height:100%;margin:0;background:var(--bg);color:var(--fg);font:13px monospace;overflow:hidden;touch-action:none;user-select:none}
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="theme-color" content="#14110e"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><title>MEGASTRUCTURE</title><style>
+:root{--bg:#14110e;--fg:#c9bba5}
+html,body{position:fixed;inset:0;width:100%;height:100%;height:100dvh;margin:0;padding:0;background:var(--bg);color:var(--fg);font:13px monospace;overflow:hidden;touch-action:none;user-select:none}
 canvas{display:block;position:fixed;inset:0}
 #hud{font-size:10px;position:fixed;left:10px;top:calc(env(safe-area-inset-top,0px) + 8px);text-shadow:0 0 4px #000;pointer-events:none;line-height:1.5;white-space:pre}
 #x{position:fixed;left:50%;top:50%;width:6px;height:6px;margin:-3px;border:1px solid var(--fg);border-radius:50%;pointer-events:none}
@@ -97,14 +97,14 @@ html.tch body.chatting #joy,html.tch body.chatting .b,html.tch body.chatting #st
 <div class="b" data-k="f" style="right:20px;bottom:calc(env(safe-area-inset-bottom,0px) + 40px);width:76px;height:76px">FOGO</div>
 <div class="b" data-k="j" style="right:110px;bottom:calc(env(safe-area-inset-bottom,0px) + 30px)">PULO</div>
 <div class="b" data-k="e" style="right:30px;bottom:calc(env(safe-area-inset-bottom,0px) + 130px)">USAR</div>
-<div class="b" data-k="q" style="right:110px;bottom:calc(env(safe-area-inset-bottom,0px) + 100px)">ARMA</div><div class="b" data-k="d" style="right:10px;top:calc(env(safe-area-inset-top,0px) + 10px);width:46px;height:46px">DASH</div><div class="b" data-k="t" style="right:62px;top:calc(env(safe-area-inset-top,0px) + 10px);width:46px;height:46px">TP</div><div class="b" data-k="v" style="right:114px;top:calc(env(safe-area-inset-top,0px) + 10px);width:46px;height:46px">CAM</div><div class="b" data-k="c" style="right:166px;top:calc(env(safe-area-inset-top,0px) + 10px);width:46px;height:46px">CHAT</div>
+<div class="b" data-k="q" style="right:110px;bottom:calc(env(safe-area-inset-bottom,0px) + 100px)">ARMA</div><div class="b" data-k="r" style="right:196px;bottom:calc(env(safe-area-inset-bottom,0px) + 62px);width:62px;height:62px">PARRY</div><div class="b" data-k="d" style="right:10px;top:calc(env(safe-area-inset-top,0px) + 10px);width:46px;height:46px">DASH</div><div class="b" data-k="t" style="right:62px;top:calc(env(safe-area-inset-top,0px) + 10px);width:46px;height:46px">TP</div><div class="b" data-k="v" style="right:114px;top:calc(env(safe-area-inset-top,0px) + 10px);width:46px;height:46px">CAM</div><div class="b" data-k="c" style="right:166px;top:calc(env(safe-area-inset-top,0px) + 10px);width:46px;height:46px">CHAT</div>
 <div id="ov"><div><h2>MEGASTRUCTURE</h2><div class="scr" id="s-home">ATERRO — o último andar da megaestrutura. Chegue de ônibus, sobreviva aos Guardiões, ache sua irmã.<br>Cidade infinita · 120 missões · vozes · carros · mapa vivo.<br><button class="big" id="go" type="button">JOGAR</button><button class="big" id="newg" type="button">NOVO JOGO</button><button class="big" id="bwd" type="button">PERSONAGEM</button><button class="big" id="bcls" type="button">CLASSE: <span id="clname"></span></button><button class="big" id="bcfg" type="button">CONFIGURAÇÕES</button><button class="big" id="bmp" type="button">MULTIPLAYER</button><button class="big" id="bhelp" type="button">COMO JOGAR</button></div><div class="scr" id="s-cfg" style="display:none"><button class="big" id="edhud" type="button">EDITAR POSIÇÕES DO HUD</button><div id="cfgbox"></div><button class="big" id="rst" type="button">RESTAURAR PADRÃO</button><button class="big back" type="button">VOLTAR</button></div><div class="scr" id="s-mp" style="display:none"><div id="mp">MULTIPLAYER (sala privada, até 4)<br><input type="text" id="nm" maxlength="14" placeholder="seu nome" size="14"><br><button id="mk" type="button">CRIAR SALA</button> <button id="cp" type="button" style="display:none">COPIAR LINK</button><br>ou <input type="text" id="cd" placeholder="código ou link" size="16"> <button id="jn" type="button">ENTRAR</button><div id="mpst"></div><div id="mplink" style="font-size:10px;user-select:text;-webkit-user-select:text;word-break:break-all"></div></div><button class="big back" type="button">VOLTAR</button></div><div class="scr" id="s-help" style="display:none">PC: WASD + mouse · clique = atirar · botão direito = dash · Espaço pula · Shift corre · C agacha · E usa · Q/roda/1-3 troca arma · F dash · G teleporte · V câmera · T chat · [ ] sensibilidade · M abre o menu · setas também olham · Esc solta o mouse<br>Celular: joystick = andar, arraste a tela = olhar<br>F = dash, G = teleporte (lendários, raríssimos), V = câmera 3ª pessoa<br>Celular: botão CHAT para escrever<button class="big back" type="button">VOLTAR</button></div></div></div>
 <div id="wd" class="ui"><div id="pv"><div id="views"><button type="button" id="vb">CORPO</button><button type="button" id="vf">ROSTO</button><button type="button" id="vp">PÉS</button></div></div><div class="panel"><div class="chips" id="wdtabs"></div><div class="chips" id="wdsub"></div><div id="wdname"></div><div class="grid" id="wdgrid"></div><div id="armrow" style="display:none">Armadura (habilidades): <select id="as"></select> <label><input type="checkbox" id="armshow"> mostrar por cima da roupa</label></div><div class="foot"><button type="button" id="wdback">VOLTAR</button><button type="button" id="wdrand">ALEATÓRIO</button><button type="button" id="wdok">CONFIRMAR</button></div></div></div>
 <div id="cls" class="ui"><h3 style="margin:0">ESCOLHA SUA CLASSE (100)</h3><div class="chips" id="clspaths"></div><div class="grid" id="clsgrid"></div><div id="clsinfo"></div><div class="foot"><button type="button" id="clsback">VOLTAR AO VISUAL</button><button type="button" id="clsok">ESCOLHER</button></div></div>
 <div id="edit" class="ui">Arraste as peças.<br>Selecionado: <b id="edname"></b><br>Tamanho<br><input type="range" id="edsize" min=".5" max="2" step=".05"><br><button type="button" id="edrst">RESTAURAR</button> <button type="button" id="edok">PRONTO</button></div>
 <script src="lib/three.min.js"></script><script src="sound.js"></script>
 <script>
-const T=THREE,touch='ontouchstart' in window&&!/Electron/.test(navigator.userAgent);if(touch)document.documentElement.classList.add('tch');
+const T=THREE,touch=(('ontouchstart' in window)||navigator.maxTouchPoints>0)&&(/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)||(window.matchMedia&&matchMedia('(pointer:coarse)').matches&&!matchMedia('(pointer:fine)').matches))&&!/Electron/.test(navigator.userAgent);if(touch)document.documentElement.classList.add('tch');
 const R=new T.WebGLRenderer({antialias:!touch,powerPreference:'high-performance'});R.setSize(innerWidth,innerHeight);R.setPixelRatio(touch?1:Math.min(devicePixelRatio,1.5));document.body.prepend(R.domElement);
 /* --- qualidade gráfica: automática (ajusta a resolução pelo FPS) ou fixa --- */
 const isChatting=()=>document.body.classList.contains('chatting');
@@ -170,11 +170,9 @@ const hit0=p=>NB.some(b=>p.x>b.x0&&p.x<b.x1&&p.y>b.y0&&p.y<b.y1&&p.z>b.z0&&p.z<b
 /* ponte de colisão: perf.js troca por versões com spatial hashing (com verificação); sem ele, usa as originais */
 const MP={gnd:gnd0,blk:blk0,hit:hit0,gnd0,blk0,hit0};
 const gnd=(x,z,y,r)=>MP.gnd(x,z,y,r),blk=(x,y,z,r)=>MP.blk(x,y,z,r),hit=p=>MP.hit(p);
-
-
 const mv=(o,dx,dz,r)=>{if(!blk(o.x+dx,o.y,o.z,r))o.x+=dx;if(!blk(o.x,o.y,o.z+dz,r))o.z+=dz};
-function dash(){const t=performance.now()/1000;if(!(ab.dash||xa.dash||CL.dash)||t<dcd)return;dcd=t+1.2;dT=.18;let mx=(K.KeyD?1:0)-(K.KeyA?1:0)+jx,my=(K.KeyW?1:0)-(K.KeyS?1:0)-jy;if(!mx&&!my)my=1;const hy=Math.hypot(mx,my);mx/=hy;my/=hy;dvx=(Math.cos(yaw)*mx-Math.sin(yaw)*my)*45;dvz=(-Math.sin(yaw)*mx-Math.cos(yaw)*my)*45}
-function tp(){const t=performance.now()/1000;if(!(ab.tp||xa.tp||CL.tp)||t<tcd)return;for(let k=20;k>3;k-=2){const x=P.x-Math.sin(yaw)*k,z=P.z-Math.cos(yaw)*k,g=gnd(x,z,P.y+3,.3);if(g>-1e8&&!blk(x,Math.max(P.y,g),z,.4)){P.x=x;P.z=z;P.y=Math.max(P.y,g);tcd=t+4;return}}}
+function dash(){const t=performance.now()/1000;if(t<dcd||dead)return;dcd=t+1.2;dT=.18;let mx=(K.KeyD?1:0)-(K.KeyA?1:0)+jx,my=(K.KeyW?1:0)-(K.KeyS?1:0)-jy;if(!mx&&!my)my=1;const hy=Math.hypot(mx,my);mx/=hy;my/=hy;dvx=(Math.cos(yaw)*mx-Math.sin(yaw)*my)*45;dvz=(-Math.sin(yaw)*mx-Math.cos(yaw)*my)*45;if(CITY.fxDash)CITY.fxDash(dvx,dvz,0)}
+function tp(){const t=performance.now()/1000;if(t<tcd||dead)return;for(let k=20;k>3;k-=2){const x=P.x-Math.sin(yaw)*k,z=P.z-Math.cos(yaw)*k,g=gnd(x,z,P.y+3,.3);if(g>-1e8&&!blk(x,Math.max(P.y,g),z,.4)){const o=[P.x,P.y,P.z];P.x=x;P.z=z;P.y=Math.max(P.y,g);tcd=t+4;if(CITY.fxTp)CITY.fxTp(o,[P.x,P.y,P.z]);return}}}
 function shoot(t){if(t<nx||bare)return;const w=WS(inv[cur]);w.d*=(1+st.dmg*.15)*(1+CL.dmg)*(Math.random()<CL.crit?2:1);nx=t+w.iv/(1+CL.rate);sw=.001;SFX.shoot(inv[cur]);const d=new T.Vector3();cam.getWorldDirection(d);if(w.m){for(const c of NC)for(const e of c.en){const dx=e.x-P.x,dz=e.z-P.z,dd=Math.hypot(dx,dz)||1;if(dd<3.8+e.w/2&&(dx*d.x+dz*d.z)/dd/(Math.hypot(d.x,d.z)||1)>.3&&Math.abs(e.y-P.y)<4){e.hp-=w.d;e.ag=1;clang(.2);spk(e.x,e.y+e.h*.6,e.z,0xffd24a)}}slash(w.m,inv[cur]%11,d);send({t:'sh',w:inv[cur]});return}
  const dirs=[];for(let i=0;i<w.n;i++){const v=d.clone().add(new T.Vector3(...[0,0,0].map(()=>(Math.random()-.5)*w.sp))).normalize().multiplyScalar(w.v),m=pj(inv[cur],w.sz);m.position.set(P.x,P.y+1.5,P.z).addScaledVector(d,1);sc.add(m);m.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),v.clone().normalize());PR.push({m,v,d:w.d,l:3,e:0});dirs.push([v.x,v.y,v.z])}send({t:'sh',w:inv[cur],d:dirs})}
 function use(){for(const c of NC)for(const n of c.np)if(Math.hypot(n.x-P.x,n.z-P.z)<3.2&&Math.abs(n.y-P.y)<3){talk(n);return}let bp,bd=3.2,bc;for(const c of NC)for(const p of c.pk){const d=Math.hypot(p.x-P.x,p.z-P.z);if(d<bd&&Math.abs(p.y-P.y)<3){bd=d;bp=p;bc=c}}
@@ -182,7 +180,7 @@ function use(){for(const c of NC)for(const n of c.np)if(Math.hypot(n.x-P.x,n.z-P
  for(const c of NC)for(const e of c.el)if(!up&&Math.hypot(e.x-P.x,e.z-P.z)<4&&Math.abs(e.y-P.y)<2.5){up=e.y+LH;car=e;P.x=e.x;P.z=e.z;clang(.2);return}
  for(const c of NC)for(const l of c.lv)if(!l.on&&Math.hypot(l.x-P.x,l.z-P.z)<3.5){l.on=1;LEV.add(l.k);send({t:'lv',k:l.k});clang(.3);drox+=40;opened++;l.gate.y0=-10;l.gate.y1=-9;l.h.o.material=PM}}
 const swap=()=>{if(inv[0]==200){smode^=1;return}if(bare){bare=0;cur=0}else if(cur>=inv.length-1)bare=1;else cur++};
-addEventListener('keydown',e=>{if(chatOpen||!on&&e.code!='Escape'||e.target.tagName=='INPUT'||e.ctrlKey||e.metaKey)return;K[e.code]=1;if(e.code=='Escape'&&SHP.style.display=='block')shopClose();if(e.code=='BracketLeft')ms2*=.85;if(e.code=='BracketRight')ms2*=1.15;if(e.code=='KeyE')use();if(e.code=='KeyQ')swap();if(e.code=='KeyF')dash();if(e.code=='KeyG')tp();if(e.code=='KeyT'){e.preventDefault();openChat()}if(e.code=='KeyV')toggleCam();if(/^Digit[1-9]$/.test(e.code)&&inv[+e.code[5]-1]!=null)cur=+e.code[5]-1,bare=0});
+addEventListener('keydown',e=>{if(chatOpen||!on&&e.code!='Escape'||e.target.tagName=='INPUT'||e.ctrlKey||e.metaKey)return;K[e.code]=1;if(e.code=='Escape'&&SHP.style.display=='block')shopClose();if(e.code=='BracketLeft')ms2*=.85;if(e.code=='BracketRight')ms2*=1.15;if(e.code=='KeyE')use();if(e.code=='KeyQ')swap();if(e.code=='KeyF')dash();if(e.code=='KeyG')tp();if(e.code=='KeyR'&&!e.repeat&&CITY.parry)CITY.parry();if(e.code=='KeyT'){e.preventDefault();openChat()}if(e.code=='KeyV')toggleCam();if(/^Digit[1-9]$/.test(e.code)&&inv[+e.code[5]-1]!=null)cur=+e.code[5]-1,bare=0});
 addEventListener('keyup',e=>K[e.code]=0);addEventListener('wheel',()=>{if(on&&!chatOpen)swap()});
 addEventListener('mousedown',e=>{if(chatOpen||(e.target.closest&&e.target.closest('#chat,#ov,#log,#menubtn,.ui')))return;if(e.button==2){dash();return}if(document.pointerLockElement)fire=1;else if(on&&!touch)R.domElement.requestPointerLock()});addEventListener('contextmenu',e=>e.preventDefault());addEventListener('mouseup',()=>fire=0);
 addEventListener('mousemove',e=>{if(document.pointerLockElement){yaw-=e.movementX*ms2*CFG.sens;pitch=Math.max(-1.5,Math.min(1.5,pitch-e.movementY*ms2*CFG.sens*(CFG.invY?-1:1)))}});
@@ -829,13 +827,13 @@ const knob=joy.firstElementChild.parentNode.querySelector('#knob');
 const menuBtn=el('button',{id:'menubtn',type:'button'},'☰');document.body.appendChild(menuBtn);
 const hero=el('div',{id:'hero'});document.body.appendChild(hero);
 const bEl=k=>$q('.b[data-k="'+k+'"]');
-const BBASE={f:76,j:58,e:58,q:58,d:46,t:46,v:46,c:46};
+const BBASE={f:76,j:58,e:58,q:58,r:62,d:46,t:46,v:46,c:46};
 const HUDEL=()=>[['joy',joy,'Joystick'],...Object.keys(BBASE).map(k=>[k,bEl(k),bEl(k).textContent]),['stat',stat,'Vida e medo'],['hero',hero,'Protagonista']];
 
 function defPos(k){const W=innerWidth,H=innerHeight,land=W>H,sc_=CFG.scale[k]||1;
  const jr=64*CFG.joySize*(CFG.scale.joy||1);
  if(k=='joy')return[jr+26,H-jr-22];
- const right={f:[20,40],j:[110,30],e:[30,130],q:[110,100]},top={d:10,t:62,v:114,c:166};
+ const right={f:[20,40],j:[110,30],e:[30,130],q:[110,100],r:[196,62]},top={d:10,t:62,v:114,c:166};
  const s=(BBASE[k]||0)*CFG.btnSize*sc_;
  if(right[k])return[W-right[k][0]*CFG.btnSize-s/2,H-right[k][1]*CFG.btnSize-s/2];
  if(k in top)return[W-top[k]*CFG.btnSize-s/2,10+s/2];
@@ -856,7 +854,7 @@ function applyCfg(){
 addEventListener('resize',()=>{if(touch&&isChatting())return;applyCfg()});
 function showTouch(){const vis=started&&!MENU();
  joy.style.display=(editing||(touch&&vis))?'block':'none';
- for(const k in BBASE){const need=k=='d'?(ab.dash||xa.dash||CL.dash):k=='t'?(ab.tp||xa.tp||CL.tp):1;bEl(k).style.display=(editing||(touch&&vis&&need))?'flex':'none'}
+ for(const k in BBASE){const need=1;bEl(k).style.display=(editing||(touch&&vis&&need))?'flex':'none'}
  menuBtn.style.display=vis&&!editing?'block':'none';
  hero.style.display=(editing||(CFG.hero&&vis))?'block':'none';
  wp.style.visibility=vis?'':'hidden'}
@@ -868,7 +866,7 @@ function joyMove(x,y){const r=joy.offsetWidth/2,dx=x-joyC[0],dy=y-joyC[1],d=Math
 function joyEnd(){joyId=null;jx=jy=0;jrun=0;knob.style.transform='';joy.classList.remove('run');if(CFG.joyFloat)applyCfg()}
 const looks={};
 addEventListener('touchstart',e=>{if(!on||editing||SHP.style.display=='block')return;for(const t of e.changedTouches){const tg=t.target;
-  if(tg.classList&&tg.classList.contains('b')){const k=tg.dataset.k;if(k=='f')fire=1;if(k=='j')jmp=1;if(k=='e')use();if(k=='q')swap();if(k=='d')dash();if(k=='t')tp();if(k=='v')toggleCam();if(k=='c'){e.preventDefault();openChat()}looks[t.identifier]={b:k,px:t.clientX,py:t.clientY};continue}
+  if(tg.classList&&tg.classList.contains('b')){const k=tg.dataset.k;if(k=='f')fire=1;if(k=='j')jmp=1;if(k=='e')use();if(k=='q')swap();if(k=='d')dash();if(k=='t')tp();if(k=='r'&&CITY.parry)CITY.parry();if(k=='v')toggleCam();if(k=='c'){e.preventDefault();openChat()}looks[t.identifier]={b:k,px:t.clientX,py:t.clientY};continue}
   if(tg.closest('#chat,#log,#menubtn,.ui,.cui'))continue;
   const r=joy.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
   if(joyId===null&&(CFG.joyFloat?t.clientX<innerWidth*.45&&t.clientY>innerHeight*.3:Math.hypot(t.clientX-cx,t.clientY-cy)<r.width*.85)){joyId=t.identifier;
@@ -1007,6 +1005,20 @@ refreshDoll();applyCfg();screen('home');showTouch();
 
 addEventListener('DOMContentLoaded',()=>loop());
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&on&&!dead&&!editing)try{openMenu()}catch(e){}});
+</script><script>
+/* ===== TELA CHEIA (celular) ===== */
+(function(){
+if(!document.documentElement.classList.contains('tch'))return;
+const de=document.documentElement;
+function goFS(){
+ const f=de.requestFullscreen||de.webkitRequestFullscreen;
+ if(f&&!(document.fullscreenElement||document.webkitFullscreenElement)){try{const r=f.call(de,{navigationUI:'hide'});if(r&&r.catch)r.catch(()=>{})}catch(e){}}
+ try{if(screen.orientation&&screen.orientation.lock)screen.orientation.lock('landscape').catch(()=>{})}catch(e){}
+}
+addEventListener('touchend',goFS,{passive:true});addEventListener('click',goFS,{passive:true});
+document.addEventListener('fullscreenchange',()=>setTimeout(()=>dispatchEvent(new Event('resize')),200));
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(()=>dispatchEvent(new Event('resize')),300)});
+})();
 </script><script src="duke_weapons.js"></script><script src="duke_new.js"></script>
-<script src="extra.js"></script><script src="city_world.js"></script><script src="city_int.js"></script><script src="city_npc.js"></script><script src="city_r6.js"></script><script src="city_talk.js"></script><script src="city_quest.js"></script><script src="city_veh.js"></script><script src="city_cine.js"></script><script src="city_ui.js"></script><script src="city_main.js"></script><script src="city_wild.js"></script><script src="city_wild2.js"></script><script src="city_wild3.js"></script><script src="city_wild4.js"></script><script src="city_wild5.js"></script><script src="city_gear.js"></script><script src="hotel.js"></script><script src="fx.js"></script><script src="fx_extra.js"></script><script src="props_core.js"></script><script src="props_defs.js"></script><script src="props.js"></script><script src="DuperEffects.js"></script><script src="clouds.js"></script><script src="perf.js"></script>
+<script src="extra.js"></script><script src="city_world.js"></script><script src="city_int.js"></script><script src="city_npc.js"></script><script src="city_r6.js"></script><script src="city_talk.js"></script><script src="city_quest.js"></script><script src="city_veh.js"></script><script src="city_cine.js"></script><script src="city_ui.js"></script><script src="city_main.js"></script><script src="city_wild.js"></script><script src="city_wild2.js"></script><script src="city_wild3.js"></script><script src="city_wild4.js"></script><script src="city_wild5.js"></script><script src="city_gear.js"></script><script src="hotel.js"></script><script src="fx.js"></script><script src="fx_extra.js"></script><script src="props_core.js"></script><script src="props_defs.js"></script><script src="props.js"></script><script src="DuperEffects.js"></script><script src="clouds.js"></script><script src="tyron.js"></script><script src="city_fx.js"></script><script src="perf.js"></script>
 <script src="police.js?v=3"></script></body></html>
