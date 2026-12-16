@@ -72,12 +72,6 @@ const domeM=new T.ShaderMaterial({uniforms:dU,depthWrite:false,depthTest:true,fo
  ' float md=dot(d,uMoon);col+=uMC*(smoothstep(.9993,.9996,md)*1.3+pow(max(md,0.),60.)*.18)*uNight*step(0.,h);'+
  ' if(uNight>.02&&h>0.){vec3 q=floor(d*150.);float s=h31(q);float tw=.65+.35*sin(uT*2.5+s*60.);col+=vec3(.75,.85,1.)*step(.9972,s)*tw*uNight*smoothstep(0.,.2,h)*(1.-uCover);}'+
  ' float ca=0.;'+
- ' if(h>.012){vec2 uv=d.xz/(h+.17)*.5+uWo;vec4 n1=texture2D(tN,uv);vec4 n2=texture2D(tN,uv*2.4+n1.gb*.07+vec2(.37,.11)+uWo*.4);'+
- '  float dn=n1.r*.6+n2.g*.4;float thr=1.-uCover;float dens=smoothstep(thr-.04,thr+.26,dn);'+
- '  vec2 su=normalize(uSun.xz+vec2(1e-4))*.045;float ds=texture2D(tN,uv+su).r*.6+n2.g*.4;'+
- '  float lit=clamp(.55+(dn-ds)*3.2,0.,1.);float fade=smoothstep(.012,.2,h);ca=dens*fade;'+
- '  vec3 cc=mix(uCD,uCL,lit);cc*=1.-.35*smoothstep(.55,1.,dens)*uDark;cc+=vec3(.55,.62,.85)*uFl*(.6+.4*lit);'+
- '  col=mix(col,cc,ca*.94);col+=vec3(.35,.42,.65)*uFl*.3;}'+
  ' gl_FragColor=vec4(col,ca*.9);}'});
 const dome=new T.Mesh(new T.SphereGeometry(1,24,14),domeM);dome.frustumCulled=false;dome.renderOrder=9998;dome.userData.keep=1;dome.userData.far=1;sc.add(dome);
 
@@ -86,39 +80,8 @@ const PR=MOB?420:560,NCL=MOB?20:34,PER=MOB?6:8,NP=NCL*PER;
 const pU={uCam:{value:new T.Vector3()},uWd:{value:new T.Vector2()},uR:{value:PR},uCover:{value:.3},uSV:{value:new T.Vector3(0,1,0)},uCL:{value:new T.Vector3(1,1,1)},uCD:{value:new T.Vector3(.5,.5,.6)},
  uFl:{value:0},uFogC:{value:new T.Vector3()},uFogD:{value:.005},uDark:{value:0},uVis:{value:1},tN:{value:NT}};
 let puffG=null,puffMesh=null;
-(function(){
- let s=1337;const rnd=()=>{s=(Math.imul(s,1664525)+1013904223)>>>0;return s/4294967296};
- const aC=new Float32Array(NP*3),aO=new Float32Array(NP*4),aS=new Float32Array(NP*3);
- for(let c=0;c<NCL;c++){
-  const cx=(rnd()*2-1)*PR,cz=(rnd()*2-1)*PR,cy=50+rnd()*115,th=(c+rnd()*.7)/NCL*.95,sz=34+rnd()*38;
-  for(let p=0;p<PER;p++){const i=c*PER+p,ang=rnd()*6.283,rr=Math.sqrt(rnd())*sz*1.5,cen=1-rr/(sz*1.6);
-   aC.set([cx,cy,cz],i*3);
-   aO.set([Math.cos(ang)*rr*1.5,(rnd()-.4)*sz*.5+cen*sz*.4,Math.sin(ang)*rr,sz*(.65+.55*cen)*(.8+.45*rnd())],i*4);
-   aS.set([rnd()*10,th,rnd()*6.283],i*3)}}
- puffG=new T.InstancedBufferGeometry();
- puffG.setAttribute('position',new T.Float32BufferAttribute([-1,-1,0,1,-1,0,1,1,0,-1,1,0],3));puffG.setIndex([0,1,2,0,2,3]);
- puffG.setAttribute('aC',new T.InstancedBufferAttribute(aC,3));puffG.setAttribute('aO',new T.InstancedBufferAttribute(aO,4));puffG.setAttribute('aS',new T.InstancedBufferAttribute(aS,3));
- puffG.instanceCount=NP;
- const m=new T.ShaderMaterial({uniforms:pU,transparent:true,depthWrite:false,depthTest:true,fog:false,
-  vertexShader:'uniform vec3 uCam;uniform vec2 uWd;uniform float uR,uCover,uVis;attribute vec3 aC;attribute vec4 aO;attribute vec3 aS;varying vec2 vUv;varying float vA,vSeed;varying vec3 vMV;'+
-   'void main(){vec3 c=aC;c.xz+=uWd;vec2 rel=c.xz-uCam.xz;rel=mod(rel+uR,2.*uR)-uR;c.xz=uCam.xz+rel;'+
-   ' float edge=max(abs(rel.x),abs(rel.y))/uR;float vis=smoothstep(aS.y,aS.y+.1,uCover);vA=(1.-smoothstep(.7,1.,edge))*vis*uVis;'+
-   ' float cs=cos(aS.z),sn=sin(aS.z);vec2 q=vec2(position.x*cs-position.y*sn,position.x*sn+position.y*cs);'+
-   ' vec4 mv=viewMatrix*vec4(c+aO.xyz,1.);mv.xy+=q*aO.w*(.85+.2*uCover);vUv=position.xy;vSeed=aS.x;vMV=mv.xyz;'+
-   ' gl_Position=projectionMatrix*mv;if(vA<.01)gl_Position=vec4(2.,2.,2.,1.);}',
-  fragmentShader:'uniform vec3 uSV,uCL,uCD,uFogC;uniform float uFl,uFogD,uDark;uniform sampler2D tN;varying vec2 vUv;varying float vA,vSeed;varying vec3 vMV;'+
-   'void main(){float r2=dot(vUv,vUv);if(r2>1.)discard;'+
-   ' vec4 nz=texture2D(tN,vUv*.32+vec2(vSeed,vSeed*1.7));vec2 n2=texture2D(tN,vUv*.8+vec2(vSeed*3.1,.2)).ba;'+
-   ' float e=r2+(nz.r-.5)*.8+(n2.x-.5)*.38;float a=smoothstep(1.,.3,e);if(a<.01)discard;'+
-   ' vec3 n=normalize(vec3(vUv,sqrt(max(1.-r2,.06))));'+
-   ' float l=dot(n,uSV)*.5+.5;l=clamp(l*1.25-.12+(nz.g-.5)*.5,0.,1.);'+
-   ' float rim=pow(1.-n.z,2.5)*max(-uSV.z,0.);'+
-   ' vec3 col=mix(uCD,uCL,l)+uCL*rim*.7;col*=1.-.4*uDark*(1.-l*.5);col+=vec3(.5,.58,.85)*uFl*(.5+.5*l);'+
-   ' float dist=-vMV.z;float ff=1.-exp(-pow(dist*uFogD*.5,2.));col=mix(col,uFogC,ff*.75);'+
-   ' float nearF=smoothstep(22.,95.,dist);'+
-   ' gl_FragColor=vec4(col,a*vA*.86*nearF);}'});
- puffMesh=new T.Mesh(puffG,m);puffMesh.frustumCulled=false;puffMesh.renderOrder=5;puffMesh.userData.keep=1;puffMesh.userData.far=1;sc.add(puffMesh);
-})();
+/* nuvens removidas: objetos vazios para o resto do código continuar funcionando */
+puffG={instanceCount:0};puffMesh={visible:false};
 
 /* ============================ detritos ao vento ============================ */
 const DN=MOB?150:300;
