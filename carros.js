@@ -31,34 +31,65 @@ function wheel(q){const T_=new G,R_=new G,hi=q>=.5,sg_=Sg(64,q);const pts=[];for
 /* ---------- CARRO VELHO ---------- */
 const OLD_BODY=[[-2.3,.42,.86,.80,3.2],[-2.0,.40,.95,.90,3.4],[-1.2,.36,.98,.93,3.6],[0,.34,.98,.94,3.8],[1.2,.36,.97,.93,3.6],[1.7,.38,.93,.91,3.4],[2.3,.40,.82,.82,3.0]];
 const OLD_CAB=[[-1.65,.9,.96,.74,3],[-1.2,.9,1.40,.74,3.2],[-.9,.9,1.52,.70,3.4],[.3,.9,1.52,.70,3.4],[.65,.9,1.38,.72,3.2],[.95,.9,.98,.78,3]];
-function oldParts(q){const P={paint:new G,glass:new G,black:new G,chrome:new G,int:new G,lf:new G,lr:new G},hi=q>=.5,md=q>=.25;
+function oldParts(q){const P={paint:new G,glass:new G,wind:new G,lens:new G,black:new G,chrome:new G,int:new G,lf:new G,lr:new G},hi=q>=.5,md=q>=.25;
  P.paint.loft(OLD_BODY,-2.3,2.3,Sg(84,q),Sg(170,q));
  P.glass.loft(OLD_CAB,-1.65,.95,Sg(64,q),Sg(60,q),{tp:false});
+ /* PARABRISA inclinado + vidro traseiro + molduras */
+ {const wq=(zb,yb,zt,yt,wb,wt,o)=>{const b=P.wind.p.length/3;P.wind.p.push(-wb,yb,zb,wb,yb,zb,wt,yt,zt,-wt,yt,zt);P.wind.i.push(b,b+1,b+2,b,b+2,b+3)};
+  wq(1.0,.965,.62,1.415,.76,.68);wq(-1.7,.97,-1.3,1.40,.74,.66);
+  if(md){const fr_=(zb,yb,zt,yt,wb,wt)=>{P.black.beam(0,yb,zb,yt,zt,wb*2+.06,.03);};
+   P.black.box(0,.96,1.005,1.58,.04,.05);P.black.box(0,1.425,.6,1.4,.035,.05,.0,0,0);P.black.box(-.72,1.19,.8,.04,.52,.05,-.78,0,-.12);P.black.box(.72,1.19,.8,.04,.52,.05,-.78,0,.12);
+   P.chrome.box(0,.955,1.012,1.62,.018,.02)}}
  P.paint.loft(OLD_CAB,-.95,.32,Sg(40,q),Sg(24,q),{a0:.78,a1:PI-.78,off:.012,tp:false});
  if(md){/* pilares */P.paint.beam(.69,.98,.95,1.45,.52,.045,.05);P.paint.beam(-.69,.98,.95,1.45,.52,.045,.05);P.paint.box(.715,1.22,-.12,.05,.62,.09);P.paint.box(-.715,1.22,-.12,.05,.62,.09);P.paint.beam(.7,.98,-1.62,1.46,-1.0,.05,.06);P.paint.beam(-.7,.98,-1.62,1.46,-1.0,.05,.06);
   /* para-choques */P.chrome.loft([[2.2,.28,.5,.96,4],[2.42,.28,.5,.96,4]],2.18,2.44,Sg(40,q),Sg(20,q),{hk:.85});P.chrome.loft([[-2.44,.28,.5,.96,4],[-2.2,.28,.5,.96,4]],-2.44,-2.18,Sg(40,q),Sg(20,q),{hk:.85});
-  /* faróis */for(const s of[-1,1]){P.lf.ell(s*.62,.76,2.26,.15,.09,'z',Sg(32,q),Sg(16,q));P.chrome.torus(.155,.02,s*.62,.76,2.24,'z',Sg(32,q),Sg(8,q));P.lr.box(s*.7,.78,-2.3,.4,.15,.06);P.chrome.box(s*.7,.78,-2.33,.44,.03,.03)}
+  /* faróis */for(const s of[-1,1]){P.lf.ell(s*.62,.76,2.27,.185,.1,'z',Sg(32,q),Sg(16,q));P.chrome.torus(.19,.026,s*.62,.76,2.26,'z',Sg(36,q),Sg(8,q));P.black.cyl(s*.62,.76,2.2,.2,.08,'z',Sg(24,q));P.lens.ell(s*.62,.76,2.3,.2,.045,'z',Sg(32,q),Sg(10,q));P.lr.box(s*.7,.78,-2.3,.4,.15,.06);P.chrome.box(s*.7,.78,-2.33,.44,.03,.03)}
   P.black.box(0,.7,2.3,.66,.2,.05);P.chrome.box(0,.7,2.325,.7,.24,.02);for(let k=0;k<(hi?13:4);k++)P.black.box(-.3+k*(.6/(hi?12:3)),.7,2.34,.022,.19,.03);
   P.int.box(0,.46,2.43,.34,.1,.02);P.int.box(0,.46,-2.45,.34,.1,.02);
   /* espelhos, maçanetas, frestas das portas */for(const s of[-1,1]){P.black.box(s*1.0,1.02,.85,.16,.1,.08);P.black.box(s*.96,.98,.85,.08,.03,.03);for(const z of[.62,-.38])P.chrome.box(s*.945,.86,z,.02,.03,.2);for(const z of[.98,-.06,-1.1])P.black.box(s*.94,.66,z,.012,.6,.012)}
   P.black.box(0,.3,0,1.7,.12,4.3);P.chrome.cyl(.55,.22,-2.35,.045,.5,'z',Sg(20,q));P.chrome.cyl(.55,.22,-2.62,.06,.1,'z',Sg(20,q));P.chrome.box(0,.36,-2.43,.5,.12,.015);P.chrome.box(0,.36,2.46,.5,.12,.015)}
  if(hi){/* arcos das rodas */for(const s of[-1,1])for(const z of[1.42,-1.45]){P.paint.torus(.43,.048,s*.945,.34,z,'x',Sg(48,q),10,-PI/2+.2,PI/2-.2);const f=new G;P.int.surf((u,v)=>{const a=.18+(PI-.36)*u,r=.33+.1*v;return[s*.935,.34+r*sin(a),z+r*cos(a)]},Sg(40,q),2)}
-  /* interior */for(const s of[-1,1]){P.int.box(s*.36,.58,.15,.5,.16,.55);P.int.box(s*.36,.9,-.12,.5,.6,.12,-.2,0,0)}P.int.box(0,.6,-1.0,1.35,.2,.5);P.int.box(0,.98,-1.3,1.35,.5,.12,-.2,0,0);P.int.box(0,1.02,.78,1.5,.14,.28);P.int.box(0,.9,.6,.4,.2,.2);P.black.torus(.19,.02,.36,1.05,.58,'z',Sg(32,q),8,0,TAU);P.black.beam(.36,.92,.62,1.05,.58,.03,.03)}
+  /* interior */for(const s of[-1,1]){P.int.box(s*.36,.58,.15,.5,.16,.55);P.int.box(s*.36,.9,-.12,.5,.6,.12,-.2,0,0)}P.int.box(0,.6,-1.0,1.35,.2,.5);P.int.box(0,.98,-1.3,1.35,.5,.12,-.2,0,0);P.int.box(0,1.02,.78,1.5,.14,.28);P.int.box(0,.9,.6,.4,.2,.2);P.black.beam(.36,.9,.66,1.0,.6,.04,.04)}
  return P}
 /* ---------- HOVER ---------- */
 const HV_BODY=[[-2.2,.28,.62,.80,2.6],[-1.7,.26,.80,.92,2.8],[-.6,.24,.78,.97,3.0],[.8,.25,.70,.92,2.8],[1.8,.30,.52,.70,2.6],[2.2,.34,.44,.45,2.4]];
 const HV_CAN=[[-1.2,.7,.78,.6,2.6],[-.7,.7,1.18,.62,2.4],[-.1,.7,1.28,.6,2.4],[.5,.7,1.08,.6,2.4],[.95,.7,.74,.62,2.4]];
 const HV_POD=[[-1.9,.28,.42,.2,2.6],[-.6,.25,.58,.24,2.8],[.9,.28,.44,.18,2.6]];
-function hoverParts(q){const P={paint:new G,glass:new G,black:new G,chrome:new G,int:new G,lf:new G,lr:new G,glow:new G},hi=q>=.5,md=q>=.25;
+function hoverParts(q){const P={paint:new G,glass:new G,wind:new G,lens:new G,black:new G,chrome:new G,int:new G,lf:new G,lr:new G,glow:new G},hi=q>=.5,md=q>=.25;
  P.paint.loft(HV_BODY,-2.2,2.2,Sg(84,q),Sg(170,q));
  P.glass.loft(HV_CAN,-1.2,.95,Sg(64,q),Sg(60,q),{tp:false});
+ {const b=P.wind.p.length/3;P.wind.p.push(-.6,.76,1.0,.6,.76,1.0,.55,1.2,.5,-.55,1.2,.5);P.wind.i.push(b,b+1,b+2,b,b+2,b+3);
+  if(md){P.black.box(0,.755,1.0,1.3,.04,.05);P.black.box(0,1.21,.5,1.14,.035,.05)}}
  for(const s of[-1,1]){P.paint.loft(HV_POD,-1.9,.9,Sg(40,q),Sg(60,q),{xo:s*1.04});
   if(md){P.glow.box(s*.97,.55,-.1,.03,.05,3.2);P.glow.box(s*.9,.31,.3,.03,.04,3.6);P.paint.box(s*.7,.95,-1.95,.04,.32,.6,0,0,s*-.2)}}
  if(md){P.paint.box(0,.98,-2.1,1.5,.05,.4,.1,0,0);P.black.box(0,.2,0,1.9,.1,4.2);P.lf.box(0,.56,2.17,1.0,.07,.05);P.lr.box(0,.62,-2.22,1.5,.06,.04);P.glow.box(0,.8,-2.2,.7,.04,.04);
   for(const sx of[-1,1])for(const z of[1.35,-1.35]){const x=sx*.95;P.chrome.torus(.32,.07,x,.2,z,'y',Sg(48,q),Sg(24,q));P.black.cyl(x,.2,z,.26,.04,'y',Sg(32,q));if(hi)for(let k=0;k<12;k++){const a=k/12*TAU;P.black.box(x+.14*cos(a),.2,z+.14*sin(a),.26,.01,.05,0,-a,0)}P.glow.cyl(x,.14,z,.12,.02,'y',Sg(24,q))}
-  for(const s of[-1,1]){P.lf.box(s*.62,.52,2.0,.3,.05,.2)}}
+  for(const s of[-1,1]){P.lf.box(s*.62,.52,2.0,.3,.05,.2);P.lens.ell(s*.5,.5,2.17,.12,.05,'z',Sg(24,q),Sg(10,q));P.lf.ell(s*.5,.5,2.14,.09,.05,'z',Sg(24,q),Sg(10,q))}}
  if(hi){P.int.box(0,.82,.2,1.0,.14,.9);P.int.box(-.3,.95,-.5,.3,.5,.25,-.3,0,0);P.int.box(.3,.95,-.5,.3,.5,.25,-.3,0,0);P.black.box(0,1.0,.75,1.1,.15,.25)}
  return P}
+/* ---------- MOTORISTA: pedestre R6 do jogo (city_r6.js), cortado na cintura, mãos no volante ---------- */
+const DRV={old:{x:.36,y:.7,z:-.02,s:.7,w:[.36,1.05,.46],r:.19},hover:{x:0,y:.62,z:.06,s:.58,w:[0,.92,.42],r:.13}};
+const DP=[];let dn=0;
+function sw_geo(r){const g=new G;g.torus(r,r*.105,0,0,0,'z',24,8);g.cyl(0,0,0,r*.26,r*.22,'z',14);g.box(0,0,0,r*1.9,r*.12,r*.1);g.box(0,-r*.5,0,r*.12,r,r*.1);const o=new T.BufferGeometry();o.setAttribute('position',new T.Float32BufferAttribute(g.p,3));o.setIndex(g.i);o.computeVertexNormals();return o}
+const SWG={};
+const Va=new T.Vector3(),Vb=new T.Vector3(),DN=new T.Vector3(0,-1,0);
+function aim(D,del){const c=D.cfg,s=c.s;for(let k=0;k<2;k++){const a=D.arm[k],ang=(k?0:PI)+del;
+  Va.set(a.position.x,a.position.y,a.position.z);
+  /* alvo no aro do volante, em coordenadas locais do boneco */
+  Vb.set((c.w[0]+c.r*cos(ang)-c.x)/s,(c.w[1]+c.r*sin(ang)-(c.y-.7*s))/s,(c.w[2]-.02-c.z)/s).sub(Va);
+  const L=Vb.length();a.quaternion.setFromUnitVectors(DN,Vb.multiplyScalar(1/(L||1)));a.scale.set(1,Math.max(.7,Math.min(1.3,L/.72)),1)}}
+function mkDriver(kind){if(!C.mkR6)return null;const cfg=DRV[kind];
+ let tp;if(DP.length<8){tp=C.mkR6();DP.push(tp)}else tp=DP[dn%8];dn++;
+ const g=tp.clone(),ud=tp.userData,arm=ud.A.map(a=>g.children[tp.children.indexOf(a)]);
+ /* cortado ao meio: remove as pernas */
+ for(const o of ud.L.map(l=>g.children[tp.children.indexOf(l)]))if(o)g.remove(o)
+ g.position.set(cfg.x,cfg.y-.7*cfg.s,cfg.z);g.scale.setScalar(cfg.s);
+ const cab=new T.Group();cab.add(g);
+ const sw=new T.Mesh(SWG[kind]||(SWG[kind]=sw_geo(cfg.r)),M('bk',()=>st(0x101114,.2,.8)));sw.position.set(cfg.w[0],cfg.w[1],cfg.w[2]);
+ 
+ cab.add(sw);
+ const D={g:cab,sw,arm,cfg,del:0};aim(D,0);return D}
+
 /* ---------- cache, materiais, instâncias ---------- */
 const cache={},mats={},DS=T.DoubleSide;
 const get=(kind,q)=>{const k=kind+q;if(cache[k])return cache[k];const P=(kind=='hover'?hoverParts:oldParts)(q),o={g:{},tris:0};for(const n in P){if(P[n].p.length){const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P[n].p,3));g.setIndex(P[n].i);g.computeVertexNormals();o.g[n]=g;o.tris+=P[n].tris}}
@@ -69,11 +100,16 @@ const st=(c,m,r,o)=>new T.MeshStandardMaterial(Object.assign({color:c,metalness:
 const bs=c=>new T.MeshBasicMaterial({color:c,side:DS});
 function matFor(kind,n,col){switch(n){
  case'paint':return kind=='hover'?M('hp',()=>st(0x23262c,.3,.4)):M('pa'+col,()=>st(col,.22,.55));
- case'glass':return M('gl',()=>st(0x0e1a22,.3,.08,{transparent:true,opacity:.55}));
+ case'glass':return M('gl',()=>st(0x0e1a22,.3,.08,{transparent:true,opacity:.38,depthWrite:false}));
+ case'wind':return M('wd',()=>st(0x8fb8c8,.6,.04,{transparent:true,opacity:.3,depthWrite:false}));
+ case'lens':return M('ln',()=>st(0xfff6d8,.1,.05,{transparent:true,opacity:.45,emissive:0x665a30,depthWrite:false}));
  case'black':return M('bk',()=>st(0x101114,.2,.8));case'chrome':return M('ch',()=>st(0xb4b8c0,.35,.3));case'int':return M('in',()=>st(0x2c2824,.05,.9));
  case'lf':return M('lf',()=>bs(0xfff2c0));case'lr':return M('lr',()=>bs(0xff2a2a));case'glow':return M('gw'+col,()=>bs(col))}}
+/* feixes de luz dos faróis (cones aditivos com gradiente) */
+const BEAM=(()=>{let G_,M_;return()=>{if(!G_){const c=document.createElement('canvas');c.width=4;c.height=64;const x=c.getContext('2d'),gr=x.createLinearGradient(0,0,0,64);gr.addColorStop(0,'rgba(255,244,200,0)');gr.addColorStop(1,'rgba(255,244,200,.7)');x.fillStyle=gr;x.fillRect(0,0,4,64);const tx=new T.CanvasTexture(c);G_=new T.CylinderGeometry(1.5,.11,9,16,1,true);G_.rotateX(PI/2);G_.translate(0,0,4.5);G_.scale(1,.55,1);M_=new T.MeshBasicMaterial({map:tx,transparent:true,opacity:.32,blending:T.AdditiveBlending,depthWrite:false,side:DS,fog:false})}return[G_,M_]}})();
 function level(kind,q,col){const D=get(kind,q),g=new T.Group(),W=[];
  for(const n in D.g)g.add(new T.Mesh(D.g[n],matFor(kind,n,col)));
+ if(q>=.2){const[bg,bm_]=BEAM(),hv=kind=='hover';for(const s of[-1,1]){const b=new T.Mesh(bg,bm_);b.position.set(s*(hv?.5:.62),hv?.5:.76,hv?2.2:2.32);b.renderOrder=2;g.add(b)}}
  if(kind=='old'){const tm=M('tire',()=>st(0x0c0c0d,.05,.95)),rm=M('rim',()=>st(0x9a9fa8,.4,.35));
   for(const s of[-1,1])for(const z of[1.42,-1.45]){const pv=new T.Group(),mr=new T.Group(),sp=new T.Group();pv.position.set(s*.86,.34,z);mr.scale.x=s;sp.add(new T.Mesh(D.w.tire,tm),new T.Mesh(D.w.rim,rm));mr.add(sp);pv.add(mr);g.add(pv);W.push({pivot:pv,spin:sp,front:z>0})}}
  else{const h=M('halo',()=>{const m=C.mats().halo.map;return new T.MeshBasicMaterial({map:m,color:col,transparent:true,blending:T.AdditiveBlending,depthWrite:false,opacity:.8})});const pl=new T.Mesh(new T.PlaneGeometry(6,6),h);pl.rotation.x=-PI/2;pl.position.y=.1;g.add(pl)}
@@ -81,9 +117,9 @@ function level(kind,q,col){const D=get(kind,q),g=new T.Group(),W=[];
 const DEF_OLD=[0x8a4a2a,0x4a5a6a,0x6a6a3a,0x7a2a2a,0x5a5a5e,0x3a5a4a],DEF_HV=[0x35e8ff,0xff3ea5,0xffb22e,0x9a6bff,0x5dff9a];
 C.mkCar=(kind,col)=>{kind=kind=='hover'?'hover':'old';col=col||(kind=='hover'?DEF_HV:DEF_OLD)[Math.random()*(kind=='hover'?5:6)|0];
  const lod=new T.LOD(),W=[];for(const[q,d]of[[1,0],[.28,42],[.09,105]]){const L=level(kind,q,col);lod.addLevel(L.g,d);W.push(...L.W)}
- lod.userData.kind=kind;lod.userData.W=W;if(kind=='hover')lod.userData.under=1;return lod};
+ lod.userData.kind=kind;lod.userData.W=W;{const dv=mkDriver(kind);if(dv){lod.add(dv.g);lod.userData.drv=dv}}if(kind=='hover')lod.userData.under=1;return lod};
 C.carTris=kind=>{const a=get(kind,1);return a.tris};
-C.wheelAnim=(m,dist,steer)=>{const W=m.userData&&m.userData.W;if(!W)return;for(const w of W){w.spin.rotation.x+=dist/.34;if(w.front)w.pivot.rotation.y=-steer}};
+C.wheelAnim=(m,dist,steer)=>{const W=m.userData&&m.userData.W;if(!W)return;const D=m.userData.drv;if(D){const d=steer*5;if(Math.abs(d-D.del)>.002){D.del=d;D.sw.rotation.z=d;aim(D,d)}}for(const w of W){w.spin.rotation.x+=dist/.34;if(w.front)w.pivot.rotation.y=-steer}};
 /* ---------- direção ---------- */
 const PAR={old:{L:2.9,ms:.5,grip:15,gh:6,acc:19,mv:23,drag:.1,gr:8,gb:1.3},hover:{L:3.0,ms:.46,grip:10,gh:4.5,acc:30,mv:36,drag:.06,gr:4.2,gb:1.1}};
 C.driveTick=(dt,t)=>{const v=C.drv;if(!v)return;dt=Math.min(dt,.05);
@@ -111,7 +147,7 @@ C.driveTick=(dt,t)=>{const v=C.drv;if(!v)return;dt=Math.min(dt,.05);
  v.pit+=(-a*.0045-v.pit)*Math.min(1,dt*6);v.rol+=(Math.max(-.13,Math.min(.13,v.yr*v.v*.006+v.vl*.01))-v.rol)*Math.min(1,dt*6);
  const m=v.m,bob=hov?.5+Math.sin(t*3)*.07:Math.sin(t*14)*.012*Math.min(1,sp/10);
  m.rotation.order='YXZ';m.position.set(v.x,bob,v.z);m.rotation.y=v.h;m.rotation.x=v.pit*(hov?1.4:1);m.rotation.z=v.rol*(hov?1.5:1);
- if(!hov)C.wheelAnim(m,v.v*dt,v.stw);
+ C.wheelAnim(m,hov?0:v.v*dt,v.stw);
  SFX.engineSet(v.v,maxV);
  /* câmera segue com atraso, mostra o deslize */
  let dh=v.h-v.ch;dh=Math.atan2(Math.sin(dh),Math.cos(dh));v.ch+=dh*Math.min(1,dt*5);
