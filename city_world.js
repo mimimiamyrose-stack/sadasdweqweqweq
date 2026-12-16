@@ -157,7 +157,7 @@ C.gen=(cx,cy,cz)=>{
  /* adereços de rua */
  street(c,P,r,B,M,box,glowBox,lamp);
  if(C.ring)C.ring(c,P,box,glowBox);
- B.mesh(c.g,ox,oz);
+ B.mesh(c.g,ox,oz);if(c.B2&&C.lodDetail)C.lodDetail(c,ox,oz);
  if(C.populate)C.populate(c,P,r);
  return c};
 C.free=c=>{if(!c||!c.g)return;c.g.traverse(o=>{if(o.geometry&&o.userData.own)o.geometry.dispose()})};
@@ -191,7 +191,7 @@ function buildLot(c,P,L,r,B,M,box,glowBox){const{x,z,w,d,h}=L,fm=M.fac[L.v],col=
  if(L.k=='liftshaft'){box(M.metal,x,0,z,w,h,d,0x5a5e66,1,{ao:.5,ts:20});for(let k=0;k<10;k++)glowBox(x,k*20+3,z+d/2+.05,w*.8,.25,.1,0x35e8ff,0);return}
  const tiers=[];if(L.ent&&!L.ruin){tiers.push([0,h,w,d])}else if(L.tier&&h>22){const h1=h*.55;tiers.push([0,h1,w,d],[h1,h-h1,w*.74,d*.74]);if(h>70)tiers.push([h,h*.2,w*.45,d*.45])}else if(L.slum){tiers.push([0,h,w,d])}else tiers.push([0,h,w,d]);
  if(L.ruin){/* ruínas: paredes quebradas */const hh=h;for(const[sx,sz,ww,dd]of[[-w/2,0,.6,d],[w/2,0,.6,d],[0,-d/2,w,.6],[0,d/2,w,.6]]){if(r()<.25)continue;const k=.3+r()*.7;box(fm,x+sx,0,z+sz,ww,hh*k,dd,col,1,{ao:.6})}if(r()<.6)box(M.plain,x,0,z,w*.4,hh*.2,d*.4,0x6a6256,1,{ry:r()});if(!L.ent)return}
- if(!L.ent){for(const[y0,hh,ww,dd]of tiers){box(fm,x,y0,z,ww,hh,dd,col,1,{ao:Math.min(1,.5+hh*.012)});}
+ if(!L.ent){if(C.bld&&window.PREDIOS&&PREDIOS.on&&!L.ruin){C.bld(c,P,L,r,B,M,box,glowBox);return}for(const[y0,hh,ww,dd]of tiers){box(fm,x,y0,z,ww,hh,dd,col,1,{ao:Math.min(1,.5+hh*.012)});}
   /* detalhes */
   const top=tiers[tiers.length-1][0]+tiers[tiers.length-1][1];
   if(L.fins&&!C.mob()){for(const s of[-1,1]){for(let k=-2;k<=2;k++){box(M.metal,x+k*w/5,0,z+s*(d/2+.25),.5,Math.min(h,60),.5,sh(col,.6),0,{ao:.5})}}}

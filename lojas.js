@@ -61,8 +61,8 @@ const F=[[0,1,0],[1,0,Math.PI/2],[0,-1,Math.PI],[-1,0,-Math.PI/2]];
 function decorate(c){
  const P=c.P,r=C.RN(c.cx,c.cz,913),mob=C.mob(),dn=mob?16:26,dm=mob?55:90;
  for(const l of P.lots){
-  if(l.ent||(l.k&&l.k!='bld')||l.ruin||l.w<6||l.d<6||l.h<5||r()>.75)continue;
-  const hotel=l.h>=14&&!l.balc&&!l.slum&&r()<.1;
+  if(l.ent||(l.k&&l.k!='bld')||l.ruin||l.w<6||l.d<6||l.h<5||(l.sf!=null?!l.sf&&!l.par:r()>.75))continue;
+  const hotel=l.par!=null?!!l.par:(l.h>=14&&!l.balc&&!l.slum&&r()<.1);
   /* só as 2 faces mais perto da rua */
   const fs=F.map(f=>({f,d:22-(f[0]*(l.x-22)+f[1]*(l.z-22))-(f[0]?l.w:l.d)/2})).sort((a,b)=>a.d-b.d);
   for(let i=0;i<2;i++){const[nx,nz,ry]=fs[i].f,face=nx?l.d:l.w,half=(nx?l.w:l.d)/2,off=l.fins&&!mob?.56:.06;
