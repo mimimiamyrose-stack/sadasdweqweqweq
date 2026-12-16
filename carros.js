@@ -98,26 +98,37 @@ const get=(kind,q)=>{const k=kind+q;if(cache[k])return cache[k];const P=(kind=='
 const M=(k,f)=>mats[k]||(mats[k]=f());
 const st=(c,m,r,o)=>new T.MeshStandardMaterial(Object.assign({color:c,metalness:m,roughness:r,side:DS},o||{}));
 const bs=c=>new T.MeshBasicMaterial({color:c,side:DS});
+const lamp=c=>{const m=bs(c);m.userData.dim=new T.MeshBasicMaterial({color:new T.Color(c).multiplyScalar(.2),side:DS});return m};
 function matFor(kind,n,col){switch(n){
  case'paint':return kind=='hover'?M('hp',()=>st(0x23262c,.3,.4)):M('pa'+col,()=>st(col,.22,.55));
  case'glass':return M('gl',()=>st(0x0e1a22,.3,.08,{transparent:true,opacity:.38,depthWrite:false}));
  case'wind':return M('wd',()=>st(0x8fb8c8,.6,.04,{transparent:true,opacity:.3,depthWrite:false}));
  case'lens':return M('ln',()=>st(0xfff6d8,.1,.05,{transparent:true,opacity:.45,emissive:0x665a30,depthWrite:false}));
  case'black':return M('bk',()=>st(0x101114,.2,.8));case'chrome':return M('ch',()=>st(0xb4b8c0,.35,.3));case'int':return M('in',()=>st(0x2c2824,.05,.9));
- case'lf':return M('lf',()=>bs(0xfff2c0));case'lr':return M('lr',()=>bs(0xff2a2a));case'glow':return M('gw'+col,()=>bs(col))}}
+ case'lf':return M('lf',()=>lamp(0xfff2c0));case'lr':return M('lr',()=>lamp(0xff2a2a));case'glow':return M('gw'+col,()=>lamp(col))}}
 /* feixes de luz dos faróis (cones aditivos com gradiente) */
 const BEAM=(()=>{let G_,M_;return()=>{if(!G_){const c=document.createElement('canvas');c.width=4;c.height=64;const x=c.getContext('2d'),gr=x.createLinearGradient(0,0,0,64);gr.addColorStop(0,'rgba(255,244,200,0)');gr.addColorStop(1,'rgba(255,244,200,.7)');x.fillStyle=gr;x.fillRect(0,0,4,64);const tx=new T.CanvasTexture(c);G_=new T.CylinderGeometry(1.5,.11,9,16,1,true);G_.rotateX(PI/2);G_.translate(0,0,4.5);G_.scale(1,.55,1);M_=new T.MeshBasicMaterial({map:tx,transparent:true,opacity:.32,blending:T.AdditiveBlending,depthWrite:false,side:DS,fog:false})}return[G_,M_]}})();
 function level(kind,q,col){const D=get(kind,q),g=new T.Group(),W=[];
  for(const n in D.g)g.add(new T.Mesh(D.g[n],matFor(kind,n,col)));
- if(q>=.2){const[bg,bm_]=BEAM(),hv=kind=='hover';for(const s of[-1,1]){const b=new T.Mesh(bg,bm_);b.position.set(s*(hv?.5:.62),hv?.5:.76,hv?2.2:2.32);b.renderOrder=2;g.add(b)}}
+ if(q>=.2){const[bg,bm_]=BEAM(),hv=kind=='hover';for(const s of[-1,1]){const b=new T.Mesh(bg,bm_);b.position.set(s*(hv?.5:.62),hv?.5:.76,hv?2.2:2.32);b.renderOrder=2;g.add(b);(g.userData.B||(g.userData.B=[])).push(b)}}
  if(kind=='old'){const tm=M('tire',()=>st(0x0c0c0d,.05,.95)),rm=M('rim',()=>st(0x9a9fa8,.4,.35));
   for(const s of[-1,1])for(const z of[1.42,-1.45]){const pv=new T.Group(),mr=new T.Group(),sp=new T.Group();pv.position.set(s*.86,.34,z);mr.scale.x=s;sp.add(new T.Mesh(D.w.tire,tm),new T.Mesh(D.w.rim,rm));mr.add(sp);pv.add(mr);g.add(pv);W.push({pivot:pv,spin:sp,front:z>0})}}
- else{const h=M('halo',()=>{const m=C.mats().halo.map;return new T.MeshBasicMaterial({map:m,color:col,transparent:true,blending:T.AdditiveBlending,depthWrite:false,opacity:.8})});const pl=new T.Mesh(new T.PlaneGeometry(6,6),h);pl.rotation.x=-PI/2;pl.position.y=.1;g.add(pl)}
- return{g,W,tris:D.tris}}
+ else{const h=M('halo',()=>{const m=C.mats().halo.map;return new T.MeshBasicMaterial({map:m,color:col,transparent:true,blending:T.AdditiveBlending,depthWrite:false,opacity:.8})});const pl=new T.Mesh(new T.PlaneGeometry(6,6),h);pl.rotation.x=-PI/2;pl.position.y=.1;pl.userData.halo=1;g.add(pl)}
+ return{g,W,tris:D.tris,B:g.userData.B||[]}}
 const DEF_OLD=[0x8a4a2a,0x4a5a6a,0x6a6a3a,0x7a2a2a,0x5a5a5e,0x3a5a4a],DEF_HV=[0x35e8ff,0xff3ea5,0xffb22e,0x9a6bff,0x5dff9a];
+C.addDriver=m=>{if(m.userData.drv)return;const dv=mkDriver(m.userData.kind);if(dv){m.add(dv.g);m.userData.drv=dv}};
+C.delDriver=m=>{const d=m.userData.drv;if(d){m.remove(d.g);delete m.userData.drv}};
 C.mkCar=(kind,col)=>{kind=kind=='hover'?'hover':'old';col=col||(kind=='hover'?DEF_HV:DEF_OLD)[Math.random()*(kind=='hover'?5:6)|0];
- const lod=new T.LOD(),W=[];for(const[q,d]of[[1,0],[.28,42],[.09,105]]){const L=level(kind,q,col);lod.addLevel(L.g,d);W.push(...L.W)}
- lod.userData.kind=kind;lod.userData.W=W;{const dv=mkDriver(kind);if(dv){lod.add(dv.g);lod.userData.drv=dv}}if(kind=='hover')lod.userData.under=1;return lod};
+ const lod=new T.LOD(),W=[];for(const[q,d]of[[1,0],[.28,42],[.09,105]]){const L=level(kind,q,col);lod.addLevel(L.g,d);W.push(...L.W);(lod.userData.B||(lod.userData.B=[])).push(...L.B)}
+ lod.userData.kind=kind;lod.userData.W=W;/* padrão: SEM motorista e SEM luzes. Só o tráfego (roads.js) e a polícia (police.js) ganham os dois */
+ {let mv=false;try{mv=!C._pk&&/roads\.js|police\.js/.test(new Error().stack||'')}catch(e){}if(mv)C.addDriver(lod);C.carOn(lod,mv)}if(kind=='hover')lod.userData.under=1;return lod};
+/* carro estacionado: sem motorista e faróis apagados; ao entrar, o motorista (o jogador) aparece */
+C.carOn=(m,on)=>{const u=m&&m.userData;if(!u)return;if(u.drv)u.drv.g.children[0].visible=!!on;if(u.B)for(const b of u.B)b.visible=!!on;
+ m.traverse(o=>{if(!o.isMesh)return;const mt=o.material;if(o.userData.m0===undefined&&mt&&mt.userData&&mt.userData.dim)o.userData.m0=mt;if(o.userData.m0)o.material=on?o.userData.m0:o.userData.m0.userData.dim;if(o.userData.halo)o.visible=!!on})};
+{const pk=C.parkCar,en=C.enterCar,ex=C.exitCar;
+ if(pk)C.parkCar=(...a)=>{C._pk=1;let v;try{v=pk(...a)}finally{C._pk=0}if(v&&v.m)C.carOn(v.m,0);return v};
+ if(en)C.enterCar=v=>{en(v);if(v&&C.drv===v){C.addDriver(v.m);C.carOn(v.m,1)}};
+ if(ex)C.exitCar=()=>{const v=C.drv;ex();if(v&&!C.drv){C.delDriver(v.m);C.carOn(v.m,0)}}}
 C.carTris=kind=>{const a=get(kind,1);return a.tris};
 C.wheelAnim=(m,dist,steer)=>{const W=m.userData&&m.userData.W;if(!W)return;const D=m.userData.drv;if(D){const d=steer*5;if(Math.abs(d-D.del)>.002){D.del=d;D.sw.rotation.z=d;aim(D,d)}}for(const w of W){w.spin.rotation.x+=dist/.34;if(w.front)w.pivot.rotation.y=-steer}};
 /* ---------- direção ---------- */
