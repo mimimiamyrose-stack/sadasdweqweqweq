@@ -45,37 +45,35 @@ gl_FragColor=vec4(c,1.);
 #include <fog_fragment>
 }`;
 const mat=(fs,u)=>{const m=new T.ShaderMaterial({uniforms:Object.assign(T.UniformsUtils.clone(T.UniformsLib.fog),u),vertexShader:VS,fragmentShader:fs,fog:true});m.uniforms.uT=UT;return m};
-const UT={value:0};const tick=t=>{UT.value=t/1000;requestAnimationFrame(tick)};requestAnimationFrame(tick);
-const SM={},HM={},GM={};let rooms,dark,halo;
-const shopMat=id=>SM[id]||(SM[id]=(()=>{const s=L.shop(id,C.mob()?.5:1);const m=mat(SHOP,{map:{value:s.t},wall:{value:s.wall},size:{value:new T.Vector2(7,4)},seed:{value:id}});m.userData.sign=s.sign;return m})());
-const spill=col=>{const k=col.getHex();if(GM[k])return GM[k];if(!halo){const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d'),g=x.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,'#fff');g.addColorStop(1,'#000');x.fillStyle=g;x.fillRect(0,0,64,64);halo=new T.CanvasTexture(c)}
- return GM[k]=new T.MeshBasicMaterial({map:halo,color:col.clone().lerp(new T.Color(0xffe2b0),.65),blending:T.AdditiveBlending,transparent:true,depthWrite:false,opacity:.32})};
-function add(c,geo,m,x,y,z,ry){const o=new T.Mesh(geo,m);o.position.set(x,y,z);o.rotation.order='YXZ';o.rotation.y=ry;o.userData.own=1;c.g.add(o);return o}
-/* faces: nx,nz = normal para fora */
+const UT={value:0};setInterval(()=>{UT.value=performance.now()/1000},150);
+const SM={},FM={},HM={},HF={},GE={};let rooms,far;
+const mip=t=>{t.generateMipmaps=true;t.minFilter=T.LinearMipmapLinearFilter;t.magFilter=T.LinearFilter;t.anisotropy=C.mob()?2:4;t.needsUpdate=true;return t};
+const geo=(w,h)=>GE[w+','+h]||(GE[w+','+h]=new T.PlaneGeometry(w,h));
+/* perto: parallax */
+const shopNear=id=>{if(!SM[id]){const s=L.shop(id,.5);mip(s.t);SM[id]=mat(SHOP,{map:{value:s.t},wall:{value:s.wall},size:{value:new T.Vector2(6,4)},seed:{value:id}});
+  /* médio: as 3 camadas achatadas numa textura só */
+  const c=document.createElement('canvas');c.width=128;c.height=64;const x=c.getContext('2d'),im=s.t.image,h=im.height/3;for(let n=0;n<3;n++)x.drawImage(im,0,n*h,im.width,h,0,0,128,64);
+  FM[id]=new T.MeshBasicMaterial({map:mip(new T.CanvasTexture(c))})}return SM[id]};
+const hotelFar=()=>{if(!far){const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d');x.fillStyle='#24201e';x.fillRect(0,0,64,64);for(let i=0;i<16;i++){x.fillStyle=(i*7)%5<3?'#e8b870':'#141a24';x.fillRect(i%4*16+3,(i/4|0)*16+3,10,10)}far=new T.MeshBasicMaterial({map:mip(new T.CanvasTexture(c))})}return far};
+/* 3 níveis: perto (parallax), médio (textura plana), longe (nada) */
+function lod(c,g,near,mid,x,y,z,ry,dn,dm){const o=new T.LOD();o.position.set(x,y,z);o.rotation.y=ry;o.addLevel(new T.Mesh(g,near),0);o.addLevel(new T.Mesh(g,mid),dn);o.addLevel(new T.Object3D(),dm);c.g.add(o)}
 const F=[[0,1,0],[1,0,Math.PI/2],[0,-1,Math.PI],[-1,0,-Math.PI/2]];
 function decorate(c){
- const P=c.P,r=C.RN(c.cx,c.cz,913);if(!dark)dark=new T.MeshBasicMaterial({color:0x17181c});
+ const P=c.P,r=C.RN(c.cx,c.cz,913),mob=C.mob(),dn=mob?16:26,dm=mob?55:90;
  for(const l of P.lots){
-  if(l.ent||(l.k&&l.k!='bld')||l.ruin||l.w<6||l.d<6||l.h<5)continue;
-  const hotel=l.h>=14&&!l.balc&&!l.slum&&r()<.14;/* térreo de todo prédio comum ganha loja */
-  /* faces viradas para a rua, mais perto da borda primeiro */
+  if(l.ent||(l.k&&l.k!='bld')||l.ruin||l.w<6||l.d<6||l.h<5||r()>.75)continue;
+  const hotel=l.h>=14&&!l.balc&&!l.slum&&r()<.1;
+  /* só as 2 faces mais perto da rua */
   const fs=F.map(f=>({f,d:22-(f[0]*(l.x-22)+f[1]*(l.z-22))-(f[0]?l.w:l.d)/2})).sort((a,b)=>a.d-b.d);
-  const n=4;
-  for(let i=0;i<n;i++){const[nx,nz,ry]=fs[i].f,face=nx?l.d:l.w,half=(nx?l.w:l.d)/2,off=.6;
-   const at=o=>[c.ox+l.x+nx*(half+o),c.oz+l.z+nz*(half+o)];
-   const panel=(m,w,h,y)=>{const[bx,bz]=at(off/2-.02);add(c,new T.BoxGeometry(w+.16,h+.16,off-.04),dark,bx,y,bz,ry);const[px,pz]=at(off+.01);add(c,new T.PlaneGeometry(w,h),m,px,y,pz,ry);
-     const hw=nx?off/2:w/2,hd=nx?w/2:off/2;c.bx.push({x0:bx-hw,x1:bx+hw,y0:y-h/2,y1:y+h/2,z0:bz-hd,z1:bz+hd})};
-   const wide=face-.6,num=Math.max(1,Math.floor(wide/6)),sw=wide/num;
-   for(let k=0;k<num;k++){const u=(k-(num-1)/2)*sw,id=r()*L.N|0,m=shopMat(id),tx=nz?u:0,tz=nx?u:0;
-    const[bx,bz]=at(off/2-.02);add(c,new T.BoxGeometry(sw-.14,4.16,off-.04),dark,bx+tx,2.2,bz+tz,ry);
-    const[px,pz]=at(off+.01);add(c,new T.PlaneGeometry(sw-.3,4),m,px+tx,2.2,pz+tz,ry);
-    const hw=nx?off/2:sw/2,hd=nx?sw/2:off/2;c.bx.push({x0:bx+tx-hw,x1:bx+tx+hw,y0:.2,y1:4.2,z0:bz+tz-hd,z1:bz+tz+hd});
-    if(i<2){const[gx,gz]=at(off+1.7);const g=add(c,new T.PlaneGeometry(sw*1.15,3.8),spill(m.userData.sign),gx+tx,.24,gz+tz,ry);g.rotation.x=-Math.PI/2}}
-   if(hotel&&i<2){const top=(l.tier&&l.h>22?l.h*.55:l.h)-.6,hh=Math.min(top-5.4,30),w=Math.min(face-.6,18);if(hh<3)continue;
-    const cols=Math.max(2,Math.round(w/3)),rows=Math.max(1,Math.floor(hh/3.2));if(!rooms)rooms=L.rooms();
-    const m=mat(HOTEL,{map:{value:rooms},wall:{value:new T.Color(l.col||0x8a7a70)},grid:{value:new T.Vector2(cols,rows)},size:{value:new T.Vector2(w,rows*3.2)},seed:{value:r()*100}});
-    const key=[cols,rows,w.toFixed(1),l.col,(r()*4|0)].join();panel(HM[key]||(HM[key]=m),w,rows*3.2,5.4+rows*1.6);
-    if(i==0){const[sx,sz]=at(off+.15);if(C.addSign)C.addSign(c,'HOTEL',0xff3ea5,sx-c.ox,4.8,sz-c.oz,4.6,ry)}}
+  for(let i=0;i<2;i++){const[nx,nz,ry]=fs[i].f,face=nx?l.d:l.w,half=(nx?l.w:l.d)/2,off=l.fins&&!mob?.56:.06;
+   const x=c.ox+l.x+nx*(half+off),z=c.oz+l.z+nz*(half+off);
+   const num=Math.min(2,Math.max(1,Math.floor(face/6))),sw=Math.min(7,(face-.6)/num);
+   for(let k=0;k<num;k++){const u=(k-(num-1)/2)*sw,id=r()*L.N|0,m=shopNear(id);
+    lod(c,geo(Math.round(sw*5)/5,4),m,FM[id],x+(nz?u:0),2.2,z+(nx?u:0),ry,dn,dm)}
+   if(hotel&&i==0){const top=(l.tier&&l.h>22?l.h*.55:l.h)-.6,w=Math.round(Math.min(face-.6,15)),rows=Math.floor(Math.min(top-5.4,19.2)/3.2);if(rows<1)continue;
+    const cols=Math.max(2,Math.round(w/3)),key=[w,rows,l.col].join();if(!rooms)rooms=mip(L.rooms());
+    const m=HM[key]||(HM[key]=mat(HOTEL,{map:{value:rooms},wall:{value:new T.Color(l.col||0x8a7a70)},grid:{value:new T.Vector2(cols,rows)},size:{value:new T.Vector2(w,rows*3.2)},seed:{value:r()*100}}));
+    lod(c,geo(w,rows*3.2),m,hotelFar(),x+nx*.02,5.4+rows*1.6,z+nz*.02,ry,dn+8,dm+30)}
   }}}
 const og=C.gen;C.gen=function(){const c=og.apply(this,arguments);try{if(L.on&&c&&c.P&&c.P.lots&&c.g&&!c._lojas){c._lojas=1;decorate(c)}}catch(e){console.error('LOJAS',e)}return c};
 })();
