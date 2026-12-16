@@ -171,7 +171,7 @@ function frame(s,c){
  mDown.uniforms.t.value=rt0.texture;pass(mDown,rtH);
  const ac=R.autoClear;R.autoClear=false;
  if(FX.puddles&&outside&&wet>.04)try{if(Math.hypot(P.x-lastPX,P.z-lastPZ)>2.5||(pTimer-=dt)<=0){pTimer=1.5;placePuddles()}
-  pu.tH.value=rtH.texture;pu.uVP.value.multiplyMatrices(c.projectionMatrix,c.matrixWorldInverse);pu.uT.value=now/1000;pu.uWet.value=Math.min(1,wet*1.6);pu.uRain.value=Math.min(1,.25+rain*1.1);pu.uFlash.value=fl;
+  pu.tH.value=rtH.texture;pu.uVP.value.multiplyMatrices(c.projectionMatrix,c.matrixWorldInverse);pu.uT.value=now/1000;pu.uWet.value=Math.min(1,wet*1.6);pu.uRain.value=Math.max(0,Math.min(1,(rain-.08)/.2))*Math.min(1,.25+rain*1.1);/* ondulações só quando está caindo chuva; sem chuva, reflexo liso */pu.uFlash.value=fl;
   R.setRenderTarget(rt0);orig(pscene,c)}catch(e){FX.puddles=false;fail('poças',e)}
  let bloomOK=FX.bloom;
  if(bloomOK)try{const bw=b0.width,bh=b0.height;
