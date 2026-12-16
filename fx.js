@@ -61,8 +61,8 @@ fragmentShader:'uniform sampler2D tH;uniform mat4 uVP;uniform float uT,uWet,uRai
  'vec2 rp=rip(vUv*3.+vS*20.,vS)*uRain;vec3 N=normalize(vec3(rp.x*.22,1.,rp.y*.22));'+
  'vec3 Rf=reflect(V,N);vec3 col=vec3(.012,.016,.024);'+
  'vec4 cl=uVP*vec4(vW+Rf*24.,1.);'+
- 'if(cl.w>0.){vec2 uv=cl.xy/cl.w*.5+.5;float ed=smoothstep(0.,.08,uv.x)*smoothstep(1.,.92,uv.x)*smoothstep(0.,.05,uv.y)*smoothstep(1.,.9,uv.y);'+
- 'vec3 s=texture2D(tH,uv).rgb*.6+texture2D(tH,uv+vec2(.004,-.006)).rgb*.4;col=mix(col,s*1.9,ed);}'+
+ '{vec2 uv=cl.xy/max(cl.w,6.)*.5+.5;uv=.02+.96*(1.-abs(1.-mod(uv,2.)));'+
+   'vec3 s=texture2D(tH,uv).rgb*.6+texture2D(tH,uv+vec2(.004,-.006)).rgb*.4;col=mix(col,s*1.9,.92);}'+
  'float fr=.3+.7*pow(1.-clamp(dot(-V,N),0.,1.),3.);col=col*fr+vec3(.05,.07,.1)*uFlash;'+
  'float a=m*clamp(.45+.5*fr,0.,.94)*smoothstep(44.,30.,dist);gl_FragColor=vec4(col,a);}'});
 const pmesh=new T.Mesh(pg,pm);pmesh.frustumCulled=false;pscene.add(pmesh);FX.pscene=pscene;FX.pu=pu;

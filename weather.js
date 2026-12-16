@@ -179,8 +179,8 @@ function initRoad(){
    ' float ring=exp(-pow((L-ph*.45)*18.,2.))*(1.-ph)*uRain;vec2 rp=dd/(L+.001)*ring;'+
    ' vec3 N=normalize(vec3(rp.x*.2+(n-.5)*.05,1.,rp.y*.2+(n-.5)*.03));vec3 Rf=reflect(V,N);'+
    ' vec3 col=vec3(.012,.016,.024)+uSky*.25;vec4 cl=uVP*vec4(vW+Rf*24.,1.);'+
-   ' if(cl.w>0.){vec2 uv=cl.xy/cl.w*.5+.5;float ed=smoothstep(0.,.08,uv.x)*smoothstep(1.,.92,uv.x)*smoothstep(0.,.05,uv.y)*smoothstep(1.,.9,uv.y);'+
-   '  vec3 s=texture2D(tH,uv).rgb*.65+texture2D(tH,uv+vec2(.004,-.006)).rgb*.35;col=mix(col,s*1.8,ed);}'+
+   ' {vec2 uv=cl.xy/max(cl.w,6.)*.5+.5;uv=.02+.96*(1.-abs(1.-mod(uv,2.)));'+
+   'vec3 s=texture2D(tH,uv).rgb*.65+texture2D(tH,uv+vec2(.004,-.006)).rgb*.35;col=mix(col,s*1.8,.92);}'+
    ' float fr=.3+.7*pow(1.-clamp(dot(-V,N),0.,1.),3.);col=col*fr+vec3(.05,.07,.1)*uFlash;'+
    ' gl_FragColor=vec4(col,m*clamp(.42+.5*fr,0.,.92)*fade);}'});
  roadMesh=new T.Mesh(roadG,m);roadMesh.frustumCulled=false;roadMesh.renderOrder=-1;FX.pscene.add(roadMesh);
