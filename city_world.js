@@ -150,12 +150,8 @@ C.gen=(cx,cy,cz)=>{
  B.quad(M.ground,[0,0,CS],[CS,0,CS],[CS,0,0],[0,0,0],tint,[0,CS/6,CS/6,CS/6,CS/6,0,0,0]);
  c.bx.push({x0:ox,x1:ox+CS,y0:-4,y1:0,z0:oz,z1:oz+CS});
  const sw=D=='plaza'||P.stalls?0x6a6a6e:0x55575c;box(M.plain,CS/2,0,CS/2,CS-2*STR+1,.2,CS-2*STR+1,sw,1,{ao:1,top:true});
- for(let i=0;i<12;i++){const z=7+i*3;if(Math.abs(z-CS)>6){B.quad(M.glow,[-.12,.04,z],[.12,.04,z],[.12,.04,z+1.6],[-.12,.04,z+1.6],0x7a6a2a)}}
- for(let i=0;i<12;i++){const x=7+i*3;B.quad(M.glow,[x,.04,-.12],[x,.04,.12],[x+1.6,.04,.12],[x+1.6,.04,-.12],0x7a6a2a)}
- for(let i=-3;i<=3;i++){B.quad(M.glow,[i*1.3-.4,.05,STR+.8],[i*1.3+.4,.05,STR+.8],[i*1.3+.4,.05,STR+3],[i*1.3-.4,.05,STR+3],0x8a8a86)}
  for(let i=0;i<3;i++){const pc=pick(r,C.NEON),px=6+r()*32,pz=6+r()*32;B.halo(px,.05,pz,5+r()*5,pc,true,.16)}
- for(let i=0;i<3;i++){const mx=r()<.5?r()*3-1.5:36+r()*4+3,mz=8+r()*28;if(r()<.6){B.cyl(M.metal,mx<2?mx:mx,.02,mz,.75,.04,8,0x2a2c30);if(r()<.4)B.halo(mx,1.2,mz,2.4,0xaaaaaa,false,.14)}}
- for(const[lx,lz]of[[3.6,3.6],[40.4,3.6],[3.6,40.4],[40.4,40.4]])if(r()<.85)lamp(lx,lz,D=='market'||D=='hotel'?pick(r,[0xffb070,0xff8a5a,0x9ae8ff]):D=='temple'?0x9a8aff:D=='industrial'?0xffa040:0xffd9a0);
+ if(C.roads)C.roads(c,B,M);
  /* lotes */
  for(const L of P.lots)buildLot(c,P,L,r,B,M,box,glowBox);
  /* adereços de rua */
@@ -170,7 +166,6 @@ C.overlap=overlap;
 function street(c,P,r,B,M,box,glowBox,lamp){const D=P.d,N=C.mob()?.6:1;
  const free=(x,z,rad)=>!overlap(P,x,z,rad);
  /* canos suspensos cruzando a rua (Blame) */
- if(r()<(D=='industrial'?.7:D=='tower'?.4:.22)){const y=9+r()*5,z=r()<.5?2:42,rad=.6+r()*.9;B.cyl(M.metal,0,y,z,rad,CS,8,0x5a5448,{cap:false});for(const x of[0,CS])B.cyl(M.metal,x,0,z,.35,y,6,0x3a3c40);}
  const n=Math.floor((D=='slum'?16:D=='market'?9:D=='ruins'?12:D=='industrial'?10:6)*N);
  for(let i=0;i<n;i++){const x=6+r()*32,z=6+r()*32,k=r();if(!free(x,z,1.4))continue;
   if(k<.2){const bx=B;box(M.metal,x,0,z,1.8,1.2,1,pick(r,[0x3a5a40,0x40505a,0x5a3a38]),1,{ao:.7})}
