@@ -1156,4 +1156,24 @@ new MutationObserver(()=>{const b=document.querySelector('#fm .body'),t=document
 addEventListener('load',()=>{applyGfx();setTimeout(applyGfx,3000)});
 })();
 </script>
+<script>
+/* ===== menu do ESC: prioridade total sobre o jogo ===== */
+(function(){
+if(typeof CITY==='undefined')return;const C=CITY;
+const st=document.createElement('style');st.textContent=`
+#fm{z-index:2147483000!important}#fm,#fm *{pointer-events:auto!important;cursor:auto}
+#fm button,#fm select,#fm input,#fm label{cursor:pointer!important}#fm:before{pointer-events:none!important}
+#fmblock{position:fixed;inset:0;z-index:2147482999;background:#0008;display:none;cursor:auto}`;
+document.head.appendChild(st);
+const bk=document.createElement('div');bk.id='fmblock';document.body.appendChild(bk);
+['mousedown','mouseup','click','dblclick','pointerdown','touchstart','wheel','contextmenu'].forEach(ev=>bk.addEventListener(ev,e=>e.stopPropagation(),{passive:true}));
+/* impede o jogo de prender o mouse de novo com o menu aberto */
+const cv=R.domElement,lock=cv.requestPointerLock;
+if(lock)cv.requestPointerLock=function(){if(C.menuOpen)return;return lock.apply(this,arguments)};
+function sync(){const o=!!C.menuOpen;bk.style.display=o?'block':'none';
+ if(o){if(document.pointerLockElement)document.exitPointerLock();for(const k in K)K[k]=0;fire=0}}
+const open=C.fmenu;C.fmenu=function(){const r=open.apply(this,arguments);sync();return r};
+setInterval(sync,200);
+})();
+</script>
 </body></html>
