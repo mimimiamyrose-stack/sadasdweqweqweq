@@ -1176,4 +1176,19 @@ const open=C.fmenu;C.fmenu=function(){const r=open.apply(this,arguments);sync();
 setInterval(sync,200);
 })();
 </script>
+<script>
+/* ===== FPS em combate: efeitos de ataque mais leves ===== */
+(function(){
+/* véu vermelho: gradiente em camada própria no lugar da sombra gigante repintada a cada quadro */
+const st=document.createElement('style');st.textContent=`
+#vg{box-shadow:none!important;background:radial-gradient(ellipse at center,transparent 55%,#7a0c06 108%)!important;will-change:opacity;transform:translateZ(0)}
+#vg.hit{background:radial-gradient(ellipse at center,#a0100830 35%,#7a0c06 100%)!important}`;
+document.head.appendChild(st);
+/* anéis de ataque: reaproveita a geometria em vez de criar uma nova por golpe */
+if(typeof fxr==='function'){const arcG=new T.RingGeometry(.8,1.1,16,1,0,2.2),ringG=new T.RingGeometry(.5,.8,24);arcG.dispose=ringG.dispose=()=>{};
+ fxr=function(e,col,arc){const a=new T.Mesh(arc?arcG:ringG,new T.MeshBasicMaterial({color:col,side:2,transparent:true,opacity:.9}));
+  a.userData.keep=1;a.position.set(e.x,e.y+(arc?e.h*.6:.15),e.z);if(arc){a.rotation.y=Math.atan2(P.x-e.x,P.z-e.z);a.rotation.z=.5}else a.rotation.x=-1.57;sc.add(a);FX.push({a,l:.4,m:arc?1:2})}}
+})();
+</script>
+<script src="hud.js"></script>
 </body></html>
