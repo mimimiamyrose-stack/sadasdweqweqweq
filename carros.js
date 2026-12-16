@@ -438,3 +438,28 @@ C.driveTick=(dt,t)=>{const v=C.drv;if(!v)return;dt=Math.min(dt,.05);
  if(C.shake>0){cam.position.x+=(Math.random()-.5)*C.shake*.5;cam.position.y+=(Math.random()-.5)*C.shake*.5;C.shake-=dt*3}
  CHR.g.visible=false;fire=0;wp.style.visibility='hidden';C.drvSpd=sp*3.6};
 })();
+/* ---------- animação de abrir a porta e entrar (só com a câmera em 3ª pessoa) ---------- */
+(()=>{const C=CITY,enter=C.enterCar,tick0=C.tick;if(!enter||!tick0)return;let A=null;
+const box=(g,m,w,h,d,x,y,z)=>{const o=new T.Mesh(new T.BoxGeometry(w,h,d),m);o.position.set(x,y,z);g.add(o);return o};
+C.enterCar=v=>{if(A||C.drv||!v)return;if(!cam3)return enter(v);
+ const hov=v.kind=='hover',x=hov?.99:.99,y=hov?.36:.38,h=hov?.44:.56;
+ let col=0x23262c;v.m.traverse(o=>{if(!hov&&o.userData.part=='paint')col=o.material.color.getHex()});
+ const pm=new T.MeshStandardMaterial({color:col,roughness:.5,metalness:.25}),dk=new T.MeshBasicMaterial({color:0x07080a}),g=new T.Group(),door=new T.Group();
+ box(g,dk,.02,h,.96,x-.02,y+h/2,.12);
+ door.position.set(x+.02,y,.62);box(door,pm,.07,h,1,0,h/2,-.5);box(door,dk,.02,.04,.16,.045,h*.75,-.82);
+ if(!hov){box(door,pm,.05,.46,.05,0,h+.23,-.98);box(door,pm,.05,.05,.8,0,h+.46,-.6)}
+ g.add(door);v.m.add(g);v.m.updateMatrixWorld(true);
+ const out=v.m.localToWorld(new T.Vector3(x+.75,0,-.05)),sit=v.m.localToWorld(new T.Vector3(.36,0,-.05));
+ A={v,g,door,out,sit,t:0,from:{x:P.x,z:P.z},y:P.y};try{SFX.door()}catch(e){}};
+const end=()=>{const a=A;A=null;a.v.m.remove(a.g);a.g.traverse(o=>{if(o.isMesh){o.geometry.dispose();o.material.dispose()}});CHR.g.scale.y=CHR.g.scale.x};
+const ease=k=>{k=Math.max(0,Math.min(1,k));return k*k*(3-2*k)};
+C.tick=(t,dt)=>{tick0(t,dt);if(!A)return;const a=A;if(dead){end();return}
+ a.t+=Math.min(dt,.05);const s=a.t,walk=ease(s/.3),inn=ease((s-.45)/.5);
+ a.door.rotation.y=-1.15*ease((s-.15)/.3)*(1-ease((s-1)/.25));
+ const x=a.from.x+(a.out.x-a.from.x)*walk+(a.sit.x-a.out.x)*inn,z=a.from.z+(a.out.z-a.from.z)*walk+(a.sit.z-a.out.z)*inn;
+ P.x=a.out.x;P.z=a.out.z;P.y=a.y;vx=vz=0;fire=0;
+ CHR.g.visible=s<.98;CHR.g.position.set(x,a.y+inn*.12,z);
+ /* de frente para a porta, depois vira para a frente do carro e abaixa */
+ const face=a.v.h+Math.PI,side=face-Math.PI/2;CHR.g.rotation.y=side+(face-side)*inn;CHR.g.scale.y=CHR.g.scale.x*(1-.32*inn);
+ if(s>=1.3){end();enter(a.v)}};
+})();
