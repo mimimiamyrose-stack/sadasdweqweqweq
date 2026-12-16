@@ -125,7 +125,7 @@ let rainMesh=null;
 const RN=200;
 let roadMesh=null,roadU=null,roadAttr=null,roadG=null,lastRX=1e9,lastRZ=1e9,roadT=0;
 function initRoad(){
- if(roadMesh||!FX.pscene||!FX.pu)return;
+ return; /* reflexo de rua inteira removido: ficam só as poças do fx.js */
  roadG=new T.InstancedBufferGeometry();
  roadG.setAttribute('position',new T.Float32BufferAttribute([0,0,0,1,0,0,1,0,1,0,0,1],3));roadG.setIndex([0,2,1,0,3,2]);
  roadAttr=new T.InstancedBufferAttribute(new Float32Array(RN*4),4);roadAttr.setUsage(T.DynamicDrawUsage);roadG.setAttribute('aR',roadAttr);roadG.instanceCount=0;
