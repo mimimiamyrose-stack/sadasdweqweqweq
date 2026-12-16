@@ -29,9 +29,11 @@ C.startWorld=mode=>{const S=C.S;C.seedSet=1;C.seed=20260101;try{C.voiceOn=localS
  try{unlock('go')}catch(e){}};
 /* ---- chuva e teto da megaestrutura ---- */
 let rainL=null,sky=null,rpos=null;const RN_=sc?0:0;
-function mkRain(){const N=C.mob()?420:800;rpos=new Float32Array(N*6);for(let i=0;i<N;i++){const x=(Math.random()-.5)*60,y=Math.random()*34,z=(Math.random()-.5)*60;rpos.set([x,y,z,x,y-.9,z],i*6)}const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(rpos,3));rainL=new T.LineSegments(g,new T.LineBasicMaterial({color:0x9bb8c8,transparent:true,opacity:.38,depthWrite:false}));rainL.frustumCulled=false;rainL.userData.keep=1;sc.add(rainL)}
+function mkRain(){const N=C.mob()?650:1500;rpos=new Float32Array(N*6);for(let i=0;i<N;i++){const x=(Math.random()-.5)*60,y=Math.random()*34,z=(Math.random()-.5)*60;rpos.set([x,y,z,x,y-.9,z],i*6)}const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(rpos,3));rainL=new T.LineSegments(g,new T.LineBasicMaterial({color:0x9bb8c8,transparent:true,opacity:.38,depthWrite:false}));rainL.frustumCulled=false;rainL.userData.keep=1;sc.add(rainL)}
 C.rainFollow=pos=>{if(!rainL)mkRain();rainL.position.set(pos.x,pos.y-12,pos.z)};
-function rainStep(dt){if(!rainL)mkRain();const a=rpos,k=C.rain>.08&&!C.inside&&!C.cin?1:0;rainL.visible=!!k||!!C.cin;if(!rainL.visible)return;rainL.material.opacity=.15+.3*C.rain;for(let i=0;i<a.length;i+=6){a[i+1]-=dt*30;a[i+4]-=dt*30;if(a[i+1]<-6){const y=30+Math.random()*6;a[i+1]=y;a[i+4]=y-.9}}rainL.geometry.attributes.position.needsUpdate=true;rainL.position.set(cam.position.x,cam.position.y-12,cam.position.z)}
+function rainStep(dt){if(!rainL)mkRain();const a=rpos,k=C.rain>.08&&!C.inside&&!C.cin?1:0;rainL.visible=!!k||!!C.cin;if(!rainL.visible)return;rainL.material.opacity=.15+.3*C.rain;
+ const W=window.WX,wx=W?W.rwx:0,wz=W?W.rwz:0,tot=a.length/6,cnt=W?Math.max(60,Math.min(tot,Math.round(tot*(.12+.88*C.rain)))):tot,sp=30*(1+.25*C.rain),ln=.9+.5*C.rain;rainL.geometry.setDrawRange(0,cnt*2);
+ for(let i=0;i<cnt*6;i+=6){a[i]+=wx*dt;a[i+2]+=wz*dt;a[i+1]-=dt*sp;if(a[i]>30)a[i]-=60;else if(a[i]<-30)a[i]+=60;if(a[i+2]>30)a[i+2]-=60;else if(a[i+2]<-30)a[i+2]+=60;if(a[i+1]<-6){a[i+1]=30+Math.random()*6;a[i]=(Math.random()-.5)*60;a[i+2]=(Math.random()-.5)*60}a[i+3]=a[i]-wx*.04;a[i+4]=a[i+1]-ln;a[i+5]=a[i+2]-wz*.04}rainL.geometry.attributes.position.needsUpdate=true;rainL.position.set(cam.position.x,cam.position.y-12,cam.position.z)}
 function mkSky(){sky=new T.Group();const m=new T.MeshBasicMaterial({color:0x0b0d11}),b=new T.MeshBasicMaterial({color:0x14171c}),pl=new T.Mesh(new T.PlaneGeometry(1400,1400),m);pl.rotation.x=Math.PI/2;pl.position.y=175;sky.add(pl);const G=new T.BoxGeometry(1400,8,10),G2=new T.BoxGeometry(10,8,1400);for(let i=-11;i<=11;i++){const a=new T.Mesh(G,b);a.position.set(0,171,i*60);sky.add(a);const c=new T.Mesh(G2,b);c.position.set(i*60,171,0);sky.add(c)}
  const lg=new T.MeshBasicMaterial({color:0x3a6a80}),LG=new T.BoxGeometry(2,1,2);for(let i=0;i<60;i++){const l=new T.Mesh(LG,lg);l.position.set((Math.random()-.5)*1200,168,(Math.random()-.5)*1200);sky.add(l)}sky.traverse(o=>{if(o.geometry)o.userData.keep=1});sc.add(sky)}
 /* ---- helpers de estado do mundo ---- */
@@ -66,8 +68,8 @@ let tMap=0,tQ=0,tSave=0,lastDist='',prevHp=100,tHurt=0,tHB=0,tAmb=0,tHud=0,lastI
 C.tick=(t,dt)=>{if(!C.ready||!started||C.cin)return;const S=C.S;S.played+=dt;
  C.mats();if(!sky)mkSky();sky.position.set(Math.round(P.x/60)*60,0,Math.round(P.z/60)*60);
  if(C.rain>0)rainStep(dt);else if(rainL)rainL.visible=false;
- C.rainT=(C.rainT||0)-dt;if(C.rainT<=0){C.rainT=40+Math.random()*80;C.rain=Math.random()<.35?0.05+Math.random()*.2:.45+Math.random()*.55;SFX.rain(C.rain)}
- if(C.drv){C.driveTick(dt,t);if(typeof aimHide=="function")aimHide()}else{wp.style.visibility='';CHR.g.visible=!!cam3}
+ C.rainT=(C.rainT||0)-dt;if(C.rainT<=0&&!window.WX){C.rainT=40+Math.random()*80;C.rain=Math.random()<.35?0.05+Math.random()*.2:.45+Math.random()*.55;SFX.rain(C.rain)}
+ if(C.drv)C.driveTick(dt,t);else{wp.style.visibility='';CHR.g.visible=!!cam3}
  /* carros deixados na rua entram nas colisões */
   whereAmI();const ins=C.inside?C.inside.name||C.inside.kind:null;if(ins!==lastIn){if(ins||lastIn)SFX.door();if(ins)C.areaTitle(C.inside.name||'Interior');lastIn=ins}
  /* ambiente sonoro */

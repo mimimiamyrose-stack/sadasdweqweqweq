@@ -109,7 +109,7 @@ function ambStart(){
  amb={g,lowp,L};g.gain.setTargetAtTime(1,now(),3);ambT=now()+3}
 function setZone(z,interior,rain){zone=z;inter=interior?1:0;ownRain=rain==null?1:rain}
 function ambUpdate(dt,o){if(!ready||!amb)return;const t=now(),L=amb.L,r=inter?0:ownRain*rainI,Z={street:{c:.07,w:.45},market:{c:.2,w:.3},slum:{c:.1,w:.55},industrial:{c:.1,w:.5},temple:{c:.05,w:.35},plaza:{c:.09,w:.4},ruins:{c:.03,w:.7}}[zone]||{c:.07,w:.4};
- L.rain.g.gain.setTargetAtTime(.11*r,t,1.2);L.rain2.g.gain.setTargetAtTime(.02*r,t,1.2);L.wind.g.gain.setTargetAtTime(inter?.06:Z.w,t,1.2);L.city.g.gain.setTargetAtTime(inter?.012:Z.c,t,1.2);L.hum.g.gain.setTargetAtTime(inter?.25:.5,t,1.5);L.fluo.g.gain.setTargetAtTime(inter?.012:0,t,1);
+ L.rain.g.gain.setTargetAtTime(.11*r,t,1.2);L.rain2.g.gain.setTargetAtTime(.02*r,t,1.2);L.wind.g.gain.setTargetAtTime(inter?.06:Z.w*(window.WX?WX.windAudio():1),t,1.2);if(window.WX)L.wind.fl.frequency.setTargetAtTime(150+520*WX.wind,t,1.5);L.city.g.gain.setTargetAtTime(inter?.012:Z.c,t,1.2);L.hum.g.gain.setTargetAtTime(inter?.25:.5,t,1.5);L.fluo.g.gain.setTargetAtTime(inter?.012:0,t,1);
  amb.lowp.frequency.setTargetAtTime(inter?2200:18000,t,.6);
  if(t>ambT){ambT=t+rnd(2.5,8)*(inter?1.4:1);oneShot(o||{})}}
 function oneShot(o){const pan=rnd(-1,1),far=(v)=>v*rnd(.5,1),k=Math.random();
@@ -143,8 +143,4 @@ function bell(f,t,v){const g=A.createGain();g.gain.setValueAtTime(.0001,t);g.gai
 function setVol(k,v){V[k]=v;try{localStorage.setItem('mega_vol',JSON.stringify(V))}catch(e){}if(!A)return;if(k=='m')M.gain.value=v;if(k=='mu')bMus.gain.value=v;if(k=='sf')bSfx.gain.value=v;if(k=='am')bAmb.gain.value=v}
 /* sons legados do código antigo */
 function legacy(f,d,v,ty,n){if(!ready)return;tone(f,d,{type:ty==='sawtooth'?'triangle':ty,v:Math.min(.2,v),to:f*.5});if(n)burst(d,{v:v*n*.4,f:1500})}
-function parry(){if(!ready)return;tone(2349,.55,{v:.1,type:'sine'});tone(3520,.5,{v:.07,type:'triangle',at:.012});tone(4699,.4,{v:.045,at:.024});tone(1568,.3,{to:3136,v:.06,type:'sine',at:.02});burst(.16,{f:7000,q:3,v:.09})}
-function parryMiss(){if(!ready)return;burst(.12,{f:1800,to:500,q:1,v:.07});tone(420,.12,{to:260,v:.04,type:'triangle'})}
-function dashS(){if(!ready)return;burst(.28,{f:600,to:3800,q:.9,v:.22});tone(220,.2,{to:90,v:.1,type:'triangle'})}
-function tpS(){if(!ready)return;tone(300,.35,{to:2400,v:.1,type:'sine'});tone(450,.35,{to:3600,v:.06,type:'triangle',at:.05});burst(.4,{f:2000,to:7000,q:2,v:.1});tone(2600,.25,{to:900,v:.08,at:.2})}
-return{init,V,shoot,hit,parry,parryMiss,dashS,tpS,ricochet,step,jump,land,hurt,die,heart,pickup,coin,click,deny,quest,complete,levelup,door,ach,buy,sleep,horn,robStep,servo,alert,charge,robMelee,robShot,robLaser,robDie,beat,spark,blip,engine,engineSet,setZone,ambUpdate,rain,music,setVol,legacy,tone,burst,get ready(){return ready},get ctx(){return A}}})();
+return{init,V,shoot,hit,ricochet,step,jump,land,hurt,die,heart,pickup,coin,click,deny,quest,complete,levelup,door,ach,buy,sleep,horn,robStep,servo,alert,charge,robMelee,robShot,robLaser,robDie,beat,spark,blip,engine,engineSet,setZone,ambUpdate,rain,music,setVol,legacy,tone,burst,get ready(){return ready},get ctx(){return A}}})();

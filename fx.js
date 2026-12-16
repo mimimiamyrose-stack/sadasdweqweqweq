@@ -3,21 +3,21 @@
 const FX=window.MEGAFX={on:true,bloom:true,puddles:true,shadows:true,bshadows:!touch,far:true,storm:true,gov:true,lvl:0,rs:1,err:[]};
 const toast=(a,b)=>{try{CITY.toast(a,b)}catch(e){}};const fail=(w,e)=>{console.error('MEGAFX '+w,e);FX.err.push(w+': '+(e&&e.message||e));toast('FX: '+w+' desativado',String(e&&e.message||e).slice(0,70))};
 const C=CITY,MOB=touch;
-const orig=R.render.bind(R);
+const orig=R.render.bind(R);const RY_c=(r,i)=>r&&r.c?r.c[i]:1;
 const V2=T.Vector2,rnd=(a,b)=>a+Math.random()*(b-a);
 const q=()=>((typeof CFG!=='undefined'&&CFG.q)|0);
 
 /* ---------- alvos de render ---------- */
-let W=0,H_=0,rt0,rtH,b0,b1,c0,c1;
+let W=0,H_=0,rt0,rtH,b0,b1,c0,c1,gr0;
 const lin={minFilter:T.LinearFilter,magFilter:T.LinearFilter,format:T.RGBAFormat,depthBuffer:false,stencilBuffer:false};
 let msaa=!MOB&&R.capabilities.isWebGL2&&!!T.WebGLMultisampleRenderTarget;
 function mkRT(w,h){return new T.WebGLRenderTarget(Math.max(2,w|0),Math.max(2,h|0),lin)}
 function sizeRTs(){const s=R.getDrawingBufferSize(new V2()),w=Math.max(2,Math.round(s.x*FX.rs)),h=Math.max(2,Math.round(s.y*FX.rs));if(w===W&&h===H_&&rt0)return;W=w;H_=h;
- [rt0,rtH,b0,b1,c0,c1].forEach(r=>r&&r.dispose());
+ [rt0,rtH,b0,b1,c0,c1,gr0].forEach(r=>r&&r.dispose());
  const o={minFilter:T.LinearFilter,magFilter:T.LinearFilter,format:T.RGBAFormat,depthBuffer:true,stencilBuffer:false};
  rt0=msaa?new T.WebGLMultisampleRenderTarget(w,h,o):new T.WebGLRenderTarget(w,h,o);
  if(msaa)rt0.samples=4;
- rtH=mkRT(w/2,h/2);b0=mkRT(w/4,h/4);b1=mkRT(w/4,h/4);c0=mkRT(w/8,h/8);c1=mkRT(w/8,h/8)}
+ rtH=mkRT(w/2,h/2);gr0=mkRT(w/4,h/4);b0=mkRT(w/4,h/4);b1=mkRT(w/4,h/4);c0=mkRT(w/8,h/8);c1=mkRT(w/8,h/8)}
 
 /* ---------- passes de tela cheia ---------- */
 const fsG=new T.BufferGeometry();fsG.setAttribute('position',new T.Float32BufferAttribute([-1,-1,0,3,-1,0,-1,3,0],3));
@@ -34,10 +34,13 @@ const mBlur=mkM('uniform sampler2D t;uniform vec2 d;varying vec2 vUv;void main()
  'c+=(texture2D(t,vUv+d*1.3846).rgb+texture2D(t,vUv-d*1.3846).rgb)*.3162162;'+
  'c+=(texture2D(t,vUv+d*3.2308).rgb+texture2D(t,vUv-d*3.2308).rgb)*.0702703;gl_FragColor=vec4(c,1.);}',
  {t:{value:null},d:{value:new V2()}});
-const mComp=mkM('uniform sampler2D tS,tB,tC;uniform float k0,k1,fl;varying vec2 vUv;void main(){'+
+const mRays=mkM('uniform sampler2D t;uniform vec2 sun;uniform float asp;varying vec2 vUv;void main(){vec2 dl=sun-vUv;float di=length(dl*vec2(asp,1.));vec2 st=dl*.92/12.;vec2 uv=vUv;float acc=0.,w=1.;'+
+ 'for(int i=0;i<12;i++){uv+=st;acc+=(1.-texture2D(t,clamp(uv,0.,1.)).a)*w;w*=.93;}'+
+ 'gl_FragColor=vec4(vec3(acc*.0833*exp(-di*2.4)),1.);}',{t:{value:null},sun:{value:new V2(.5,.5)},asp:{value:1}});
+const mComp=mkM('uniform sampler2D tS,tB,tC,tG;uniform vec3 gc;uniform float k0,k1,fl;varying vec2 vUv;void main(){'+
  'vec3 c=texture2D(tS,vUv).rgb;vec3 b=texture2D(tB,vUv).rgb*k0+texture2D(tC,vUv).rgb*k1;'+
- 'c+=b*(1.-.85*smoothstep(.45,.95,dot(c,vec3(.3,.59,.11))));c+=vec3(.55,.68,1.)*fl;gl_FragColor=vec4(c,1.);}',
- {tS:{value:null},tB:{value:null},tC:{value:null},k0:{value:.7},k1:{value:.9},fl:{value:0}});
+ 'c+=b*(1.-.85*smoothstep(.45,.95,dot(c,vec3(.3,.59,.11))));c+=vec3(.55,.68,1.)*fl;c+=texture2D(tG,vUv).r*gc;gl_FragColor=vec4(c,1.);}',
+ {tS:{value:null},tB:{value:null},tC:{value:null},tG:{value:null},gc:{value:new T.Vector3()},k0:{value:.7},k1:{value:.9},fl:{value:0}});
 function pass(mat,target){fsMesh.material=mat;R.setRenderTarget(target);orig(fsScene,fsCam)}
 function blur(src,tmp,w,h){mBlur.uniforms.t.value=src.texture;mBlur.uniforms.d.value.set(1/w,0);pass(mBlur,tmp);
  mBlur.uniforms.t.value=tmp.texture;mBlur.uniforms.d.value.set(0,1/h);pass(mBlur,src)}
@@ -62,7 +65,7 @@ fragmentShader:'uniform sampler2D tH;uniform mat4 uVP;uniform float uT,uWet,uRai
  'vec3 s=texture2D(tH,uv).rgb*.6+texture2D(tH,uv+vec2(.004,-.006)).rgb*.4;col=mix(col,s*1.9,ed);}'+
  'float fr=.3+.7*pow(1.-clamp(dot(-V,N),0.,1.),3.);col=col*fr+vec3(.05,.07,.1)*uFlash;'+
  'float a=m*clamp(.45+.5*fr,0.,.94)*smoothstep(44.,30.,dist);gl_FragColor=vec4(col,a);}'});
-const pmesh=new T.Mesh(pg,pm);pmesh.frustumCulled=false;pscene.add(pmesh);
+const pmesh=new T.Mesh(pg,pm);pmesh.frustumCulled=false;pscene.add(pmesh);FX.pscene=pscene;FX.pu=pu;
 let lastPX=1e9,lastPZ=1e9,pTimer=0;
 const hs=(x,z,k)=>{const s=Math.sin(x*127.1+z*311.7+k*74.7)*43758.5453;return s-Math.floor(s)};
 function placePuddles(){lastPX=P.x;lastPZ=P.z;const a=pAttr.array,cs=5,R_=36,ix0=Math.floor((P.x-R_)/cs),ix1=Math.floor((P.x+R_)/cs),iz0=Math.floor((P.z-R_)/cs),iz1=Math.floor((P.z+R_)/cs);let n=0;const cand=[];
@@ -75,7 +78,7 @@ function placePuddles(){lastPX=P.x;lastPZ=P.z;const a=pAttr.array,cs=5,R_=36,ix0
 
 /* ---------- sombras dinâmicas ---------- */
 const SH_R=MOB?20:26;let shOn=false,shT=0,shF=0;
-const L0=new T.Vector3(.7,.85,.5).normalize();
+const L0=window.MEGASUN||new T.Vector3(.7,.85,.5).normalize();
 function initShadows(){R.shadowMap.enabled=true;R.shadowMap.type=MOB?T.BasicShadowMap:T.PCFShadowMap;R.shadowMap.autoUpdate=false;
  dl.castShadow=true;const s=dl.shadow;s.mapSize.set(MOB?1024:1536,MOB?1024:1536);const c=s.camera;c.left=c.bottom=-SH_R;c.right=c.top=SH_R;c.near=5;c.far=420;s.bias=-.0003;s.normalBias=.05;c.updateProjectionMatrix();
  sc.add(dl.target);shOn=true}
@@ -98,7 +101,7 @@ function strike(dist,az){
  for(let i=0;i<=n;i++){main.push([cx+r[0]*x,y,cz+r[2]*x]);y-=(172-yb)/n;x+=rnd(-1,1)*dist*.045}
  ribbon(main,dist*.012,pos,r);
  for(let k=0;k<3;k++){const s=main[2+(Math.random()*(n-5)|0)],br=[s],dir=rnd(-1,1)>0?1:-1;let bx=0,by=s[1];for(let i=0;i<6;i++){bx+=dir*rnd(.4,1.4)*dist*.03;by-=rnd(4,9);br.push([s[0]+r[0]*bx,by,s[2]+r[2]*bx])}ribbon(br,dist*.006,pos,r)}
- FX.bolt=[cx,cz];const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));
+ const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));
  const mat=new T.MeshBasicMaterial({color:0xd6e8ff,transparent:true,blending:T.AdditiveBlending,depthWrite:false,fog:false,side:T.DoubleSide});
  const m=new T.Mesh(g,mat);m.frustumCulled=false;m.userData.keep=1;sc.add(m);bolts.push({m,t:0});
  const inside=!!C.inside,k=inside?.3:1;flashT=0;flashV=k;
@@ -111,9 +114,9 @@ function stormTick(dt,t){
  if(flashT>=0){flashT+=dt;if(flashT>.7){flashT=-1;flashV=0}}
  for(let i=bolts.length-1;i>=0;i--){const b=bolts[i];b.t+=dt;b.m.material.opacity=Math.max(0,envF(b.t)*1.2);if(b.t>.6){sc.remove(b.m);b.m.geometry.dispose();b.m.material.dispose();bolts.splice(i,1)}}
  if(!FX.storm||C.cin||!C.ready)return;
- const rn=C.rain||0;if(rn<.4){nextStrike=Math.max(nextStrike,3);return}
+ const rn=C.rain||0;if(rn<.4||(window.WX&&WX.thunder<.5)){nextStrike=Math.max(nextStrike,3);return}
  nextStrike-=dt;if(nextStrike<=0){nextStrike=rnd(8,24)*(1.35-rn*.6);strike();if(Math.random()<.3)setTimeout(()=>{if(C.rain>.5)strike()},rnd(500,1400))}}
-const flashNow=()=>flashT>=0?envF(flashT)*flashV:0;FX.flash=flashNow;
+const flashNow=()=>flashT>=0?envF(flashT)*flashV:0;
 
 /* ---------- visão longa: chunks distantes em LOD (só silhueta de prédios) ---------- */
 const FR=MOB?4:6,farG=new T.Group(),farM=new Map();let farQ=[],fcx=NaN,fcz=NaN,farT=0,farGround=null;farG.userData.keep=1;farG.userData.far=1;sc.add(farG);
@@ -136,7 +139,7 @@ let warm=false,toasted=false;
 function mips(){try{const mx=Math.min(MOB?2:8,R.capabilities.getMaxAnisotropy()),M=C.mats(),seen=new Set(),ms=[...Object.values(M).flat().filter(m=>m&&m.isMaterial)];if(typeof PAL!=='undefined')ms.push(...PAL);
  for(const m of ms)for(const k of['map','emissiveMap','bumpMap']){const t=m[k];if(t&&!seen.has(t)){seen.add(t);t.anisotropy=mx;t.minFilter=T.LinearMipmapLinearFilter;t.generateMipmaps=true;t.needsUpdate=true}}}catch(e){fail('mipmaps',e)}}
 function warmup(){warm=true;mips();try{if(shOn)flagShadows();R.compile(sc,cam);
- for(const m of[mDown,mBright,mBlur,mComp]){fsMesh.material=m;R.compile(fsScene,fsCam)}R.compile(pscene,cam)}catch(e){fail('pré-shader',e)}}
+ for(const m of[mDown,mBright,mBlur,mComp,mRays]){fsMesh.material=m;R.compile(fsScene,fsCam)}R.compile(pscene,cam)}catch(e){fail('pré-shader',e)}}
 
 /* ---------- loop de render ---------- */
 let wet=-1,lastT=performance.now(),slowT=0,sv={},frames=0;
@@ -149,7 +152,7 @@ function frame(s,c){
  const now=performance.now(),dt=Math.min(.1,(now-lastT)/1000);lastT=now;
  sizeRTs();
  const rain=C.rain||0,outside=!C.inside&&P.y<6&&!C.cin;
- if(wet<0)wet=.8;wet=Math.max(.55,Math.min(1,wet+(rain>.3?dt*.09*rain:-dt*.012)));
+ if(window.WX)wet=WX.wet;else{if(wet<0)wet=.8;wet=Math.max(.55,Math.min(1,wet+(rain>.3?dt*.09*rain:-dt*.012)))}
  if(C.ready&&!warm)warmup();
  try{farTick(dt)}catch(e){FX.far=false;fail('visão longa',e)}
  try{stormTick(dt,now/1000)}catch(e){FX.storm=false;fail('trovão',e)}
@@ -163,19 +166,21 @@ function frame(s,c){
  if(shOn)try{shT-=dt;if(shT<=0){shT=.4;flagShadows()}
   cam.getWorldDirection(sv.fw=sv.fw||new T.Vector3());const tx=P.x+sv.fw.x*SH_R*.45,tz=P.z+sv.fw.z*SH_R*.45;dl.target.position.set(tx,0,tz);dl.target.updateMatrixWorld();dl.position.set(tx+L0.x*170,L0.y*170,tz+L0.z*170);shF++;{const mvd=Math.abs(tx-(sv.lx||0))+Math.abs(tz-(sv.lz||0))>.02;sv.lx=tx;sv.lz=tz;sv.still=mvd?0:(sv.still||0)+1;
   if(sv.still>20){if((shF&3)===0)R.shadowMap.needsUpdate=true}else if(!FX.bshadows||(shF&1)===0)R.shadowMap.needsUpdate=true}}catch(e){FX.shadows=false;fail('sombras',e)}
- const Mm=C.mats&&C.mats();if(Mm&&Mm.ground){Mm.ground.roughness=.42-.24*wet;Mm.ground.color.setScalar(1-.22*wet)}
- const fl=flashNow()*(C.inside?.35:1);
+ const Mm=C.mats&&C.mats();if(Mm&&Mm.ground){if(window.WX){Mm.ground.roughness=.85-.67*wet;Mm.ground.color.setScalar(1-.26*wet)}else{Mm.ground.roughness=.42-.24*wet;Mm.ground.color.setScalar(1-.22*wet)}}
+ const fl=flashNow()*(C.inside?.35:1);FX.fl=C.inside?0:fl;
  sceneLights(fl,true);
  let ok=false;try{R.setRenderTarget(rt0);orig(s,c);ok=true}finally{sceneLights(fl,false)}
  if(frames++===1&&msaa){const gl=R.getContext();if(gl.getError()!==0){msaa=false;W=0;console.warn('MEGAFX: MSAA indisponível, usando sem')}}
  mDown.uniforms.t.value=rt0.texture;pass(mDown,rtH);
+ {const RY=FX.rays;let gk=0;if(RY&&RY.k>.01&&gr0&&FX.lvl<3&&q()!==1){try{mRays.uniforms.t.value=rtH.texture;mRays.uniforms.sun.value.set(RY.x,RY.y);mRays.uniforms.asp.value=W/H_;pass(mRays,gr0);gk=RY.k}catch(e){FX.rays=null;fail('raios de sol',e)}}
+  mComp.uniforms.tG.value=gr0.texture;mComp.uniforms.gc.value.set(gk*RY_c(RY,0),gk*RY_c(RY,1),gk*RY_c(RY,2))}
  const ac=R.autoClear;R.autoClear=false;
  if(FX.puddles&&outside&&wet>.04)try{if(Math.hypot(P.x-lastPX,P.z-lastPZ)>2.5||(pTimer-=dt)<=0){pTimer=1.5;placePuddles()}
-  pu.tH.value=rtH.texture;pu.uVP.value.multiplyMatrices(c.projectionMatrix,c.matrixWorldInverse);pu.uT.value=now/1000;pu.uWet.value=Math.min(1,wet*1.6);pu.uRain.value=Math.max(0,Math.min(1,(rain-.08)/.2))*Math.min(1,.25+rain*1.1);/* ondulações só quando está caindo chuva; sem chuva, reflexo liso */pu.uFlash.value=fl;
+  pu.tH.value=rtH.texture;pu.uVP.value.multiplyMatrices(c.projectionMatrix,c.matrixWorldInverse);pu.uT.value=now/1000;pu.uWet.value=Math.min(1,wet*(window.WX?1.35:1.6));pu.uRain.value=Math.min(1,(window.WX?0:.25)+rain*1.1);pu.uFlash.value=fl;
   R.setRenderTarget(rt0);orig(pscene,c)}catch(e){FX.puddles=false;fail('poças',e)}
  let bloomOK=FX.bloom;
  if(bloomOK)try{const bw=b0.width,bh=b0.height;
-  mBright.uniforms.t.value=rtH.texture;mBright.uniforms.px.value.set(1/rtH.width,1/rtH.height);mBright.uniforms.th.value=.6-.1*Math.min(1,fl);pass(mBright,b0);
+  mBright.uniforms.t.value=rtH.texture;mBright.uniforms.px.value.set(1/rtH.width,1/rtH.height);mBright.uniforms.th.value=.6-.1*Math.min(1,fl)+(window.WX?WX.bloomTh:0);pass(mBright,b0);
   blur(b0,b1,bw,bh);
   const useC=FX.lvl<4&&!lowQ;
   if(useC){mDown.uniforms.t.value=b0.texture;pass(mDown,c0);blur(c0,c1,c0.width,c0.height)}

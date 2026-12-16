@@ -1059,6 +1059,92 @@ document.addEventListener('fullscreenchange',()=>setTimeout(()=>dispatchEvent(ne
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(()=>dispatchEvent(new Event('resize')),300)});
 })();
 </script><script src="duke_weapons.js"></script><script src="duke_new.js"></script>
-<script src="extra.js"></script><script src="city_world.js"></script><script src="city_int.js"></script><script src="city_npc.js"></script><script src="city_r6.js"></script><script src="city_talk.js"></script><script src="city_quest.js"></script><script src="city_veh.js"></script><script src="city_cine.js"></script><script src="city_ui.js"></script><script src="city_main.js"></script><script src="city_wild.js"></script><script src="city_wild2.js"></script><script src="city_wild3.js"></script><script src="city_wild4.js"></script><script src="city_wild5.js"></script><script src="city_gear.js"></script><script src="hotel.js"></script><script src="clima.js"></script><script src="fx.js"></script><script src="fx_extra.js"></script><script src="props_core.js"></script><script src="props_defs.js"></script><script src="props.js"></script><script src="DuperEffects.js"></script><script src="clouds.js"></script><script src="tyron.js"></script><script src="city_fx.js"></script><script src="lojas_tex.js"></script><script src="lojas.js"></script><script src="bueiros.js"></script><script src="perf.js"></script>
+<script src="extra.js"></script><script src="city_world.js"></script><script src="city_int.js"></script><script src="city_npc.js"></script><script src="city_r6.js"></script><script src="city_talk.js"></script><script src="city_quest.js"></script><script src="city_veh.js"></script><script src="city_cine.js"></script><script src="city_ui.js"></script><script src="city_main.js"></script><script src="city_wild.js"></script><script src="city_wild2.js"></script><script src="city_wild3.js"></script><script src="city_wild4.js"></script><script src="city_wild5.js"></script><script src="city_gear.js"></script><script src="hotel.js"></script><script src="timecycle.js"></script><script src="clima.js"></script><script src="fx.js"></script><script src="fx_extra.js"></script><script src="props_core.js"></script><script src="props_defs.js"></script><script src="props.js"></script><script src="DuperEffects.js"></script><script src="clouds.js"></script><script src="tyron.js"></script><script src="city_fx.js"></script><script src="lojas_tex.js"></script><script src="lojas.js"></script><script src="bueiros.js"></script><script src="perf.js"></script>
 <script src="police.js?v=3"></script><script src="roads.js"></script><script src="carros.js?v=6"></script><script src="falas.js"></script><script src="fuga.js"></script>
-<script src="onibus.js?v=1"></script><script src="npc_vida.js"></script><script src="neblina.js"></script></body></html>
+<script src="onibus.js?v=1"></script><script src="npc_vida.js"></script><script src="neblina.js"></script><script src="weather.js"></script><script>
+/* ===== CONFIGURAÇÕES NOVAS: categorias, gráficos, resolução (PC) e FPS ===== */
+(function(){
+const PC=!touch,DEF={scale:100,res:'nativa',prio:'eq',auto:0,shadows:1,bshadows:PC?1:0,bloom:1,postfx:1,puddles:1,storm:1,far:1,aniso:PC?8:2,cap:0,vsync:1,fps:0};
+const G=()=>{CFG.g=Object.assign({},DEF,CFG.g||{});return CFG.g};
+const FXo=()=>window.MEGAFX||{};
+
+/* ---------- resolução ---------- */
+function applyRes(){const g=G();if(g.auto)return;
+ let w=innerWidth,h=innerHeight,base=touch?1:Math.min(devicePixelRatio||1,1.5);
+ if(PC&&g.res!=='nativa'){const[a,b]=g.res.split('x').map(Number);w=a;h=b;base=1}
+ else if(PC&&g.prio==='gpu')base=Math.min(2,base*1.25);
+ PXR=base*g.scale/100;R.setPixelRatio(PXR);R.setSize(w,h,false);
+ const s=R.domElement.style;s.width='100vw';s.height='100vh'}
+const oAdapt=adapt;
+adapt=raw=>{if(CFG.g&&CFG.g.auto){const q=CFG.q;CFG.q=0;oAdapt(raw);CFG.q=q}else fpsE+=(Math.min(raw,.1)-fpsE)*.05};
+qualApply=()=>applyRes();
+addEventListener('resize',()=>{if(!(touch&&isChatting()))applyRes()});
+
+/* ---------- efeitos ---------- */
+function applyGfx(){const g=G(),F=FXo();
+ F.shadows=!!g.shadows;F.bshadows=!!g.bshadows;F.bloom=!!g.bloom;F.on=!!g.postfx;F.puddles=!!g.puddles;F.storm=!!g.storm;F.far=!!g.far;F.gov=!!g.auto;
+ if(g.auto)F.lvl=0;
+ if(!g.postfx){R.setRenderTarget(null);R.autoClear=true;R.shadowMap.enabled=!!g.shadows;R.shadowMap.autoUpdate=!!g.shadows}else R.shadowMap.autoUpdate=false;
+ if(window.MEGAPERF){MEGAPERF.aiLod=!(PC&&g.prio==='cpu');MEGAPERF.predict=true}
+ if(PC)try{const sh=dl.shadow,n=g.prio==='gpu'?2048:1536;if(sh.mapSize.x!==n){sh.mapSize.set(n,n);if(sh.map){sh.map.dispose();sh.map=null}}}catch(e){}
+ try{const max=Math.min(g.aniso,R.capabilities.getMaxAnisotropy()),M=CITY.mats();for(const m of Object.values(M).flat())if(m&&m.map&&m.map.anisotropy!==max){m.map.anisotropy=max;m.map.needsUpdate=true}}catch(e){}
+ applyRes()}
+
+/* ---------- FPS: limite e VSync ---------- */
+const raf=window.requestAnimationFrame.bind(window),mc=new MessageChannel();let job=null,next=0;
+function due(){const g=CFG.g||DEF;if(!g.cap)return true;const n=performance.now(),iv=1000/g.cap;if(n<next-1)return false;next=Math.max(next+iv,n);return true}
+function run(){const f=job;if(!f)return;const g=CFG.g||DEF;
+ if(!due()){g.vsync||document.hidden?raf(run):mc.port2.postMessage(0);return}
+ job=null;f(performance.now())}
+mc.port1.onmessage=run;
+window.requestAnimationFrame=f=>{if(f!==loop)return raf(f);job=f;const g=CFG.g||DEF;if(g.vsync||document.hidden)raf(run);else mc.port2.postMessage(0);return 1};
+
+/* contador de FPS */
+const hud=document.createElement('div');hud.style.cssText='position:fixed;top:4px;left:50%;transform:translateX(-50%);z-index:9;font:12px monospace;color:#7dffb0;text-shadow:0 0 3px #000;pointer-events:none;display:none';document.body.appendChild(hud);
+let fr=0;const oR=R.render;R.render=function(s,c){if(s===sc&&c===cam)fr++;return oR.apply(this,arguments)};
+setInterval(()=>{hud.style.display=CFG.g&&CFG.g.fps?'block':'none';hud.textContent=fr*2+' FPS';fr=0},500);
+
+/* ---------- interface ---------- */
+const css=document.createElement('style');css.textContent=`
+.cfgx{display:block;width:min(560px,92vw);margin:0 auto;text-align:left;font-size:13px}
+.cfgx .ct{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px}
+.cfgx .ct button{flex:1;white-space:nowrap;padding:9px 12px;border-radius:999px;border:1px solid #35e8ff44;background:#0b151b;color:#9ab;font:inherit;cursor:pointer}
+.cfgx .ct button.on{background:#35e8ff;color:#041014;font-weight:700}
+.cfgx .it{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:12px 14px;margin:6px 0;border-radius:12px;background:#0d171dcc;border:1px solid #ffffff14}
+.cfgx .it span{flex:1;min-width:140px}.cfgx small{display:block;color:#6f8b94;font-size:11px;margin-top:2px}
+.cfgx input[type=range]{width:100%;accent-color:#35e8ff}.cfgx output{color:#35e8ff}
+.cfgx select{background:#06090c;color:#fff;border:1px solid #35e8ff66;border-radius:8px;padding:6px}
+.cfgx input[type=checkbox]{appearance:none;-webkit-appearance:none;width:44px;height:24px;border-radius:99px;background:#33434a;position:relative;cursor:pointer;margin:0}
+.cfgx input[type=checkbox]:before{content:'';position:absolute;width:18px;height:18px;border-radius:50%;background:#fff;top:3px;left:3px;transition:.15s}
+.cfgx input[type=checkbox]:checked{background:#1fb8d0}.cfgx input[type=checkbox]:checked:before{left:23px}
+.cfgx .rs{width:100%;padding:10px;margin-top:10px;border-radius:10px;border:1px solid #ff6a5a66;background:transparent;color:#ff9a8a;cursor:pointer}`;
+document.head.appendChild(css);
+
+const CATS=['Gráficos','Tela','Desempenho','Controles','Interface','Chat'];let cat='Gráficos';
+const ck=(k,n,d)=>({k,n,d,g:1,t:'c'}),sl=(k,n,a,b,s,u,g,d)=>({k,n,a,b,s,u,g,d,t:'r'}),se=(k,n,o,d)=>({k,n,o,d,g:1,t:'s'});
+const old=k=>{const r=CFGUI.find(x=>x[0]===k);return r.length<3?{k,n:r[1],t:'c'}:sl(k,r[1],r[2],r[3],r[4],r[5])};
+function items(){
+ if(cat==='Gráficos')return[sl('scale','Qualidade da resolução',50,100,5,'pct',1,'100% é o normal; abaixo ganha FPS'),ck('postfx','Pós-processamento (Post FX)','Desligar remove bloom, poças, trovões e visão longa'),ck('bloom','Bloom'),ck('shadows','Sombras dinâmicas'),ck('bshadows','Sombras dos prédios','Pesado'),ck('puddles','Poças de chuva'),ck('storm','Raios e trovões'),ck('far','Visão longa'),se('aniso','Filtro de textura',[[1,'Desligado'],[2,'2x'],[4,'4x'],[8,'8x'],[16,'16x']])];
+ if(cat==='Tela'){const a=[];if(PC)a.push(se('res','Resolução',['nativa','1280x720','1366x768','1600x900','1920x940','1920x1080','2560x1440'].map(v=>[v,v==='nativa'?'Nativa':v])));return a.concat([old('fov'),old('cam3'),old('cross')])}
+ if(cat==='Desempenho'){const a=[ck('vsync','VSync','Desligado: o jogo não espera o monitor (a tela ainda pode limitar o que você vê)'),se('cap','Limite de FPS',[[0,'Sem limite (uncapped)'],[30,'30'],[60,'60'],[90,'90'],[120,'120'],[144,'144'],[240,'240']]),ck('fps','Mostrar FPS'),ck('auto','Ajuste automático','O jogo reduz resolução e efeitos se o FPS cair')];if(PC)a.push(se('prio','Prioridade de hardware',[['eq','Equilibrado'],['gpu','Usar mais GPU'],['cpu','Usar mais CPU']],'GPU: imagem e sombras mais nítidas. CPU: civis distantes atualizam sempre'));return a}
+ if(cat==='Controles')return(touch?['sens','invY','joySize','joySens','joyAlpha','joyFloat','joyRun','btnSize','btnAlpha']:['sens','invY']).map(old);
+ if(cat==='Interface')return['hud','hero','heroSize'].map(old);
+ return['chatStay','chatType','chatSize'].map(old)}
+function draw(box){box.innerHTML='';const w=document.createElement('div');w.className='cfgx';box.appendChild(w);
+ const E=(t,p,txt)=>{const e=document.createElement(t);if(txt!=null)e.textContent=txt;p.appendChild(e);return e};
+ const tb=E('div',w);tb.className='ct';for(const c of CATS){const b=E('button',tb,c);b.type='button';b.className=c===cat?'on':'';b.onclick=()=>{cat=c;draw(box)}}
+ for(const i of items()){const o=i.g?G():CFG,row=E('label',w);row.className='it';const n=E('span',row,i.n);if(i.d)E('small',n,i.d);
+  const set=v=>{(i.g?G():CFG)[i.k]=v;saveCfg();applyCfg();if(i.g)applyGfx()};
+  if(i.t==='c'){const c=E('input',row);c.type='checkbox';c.checked=!!o[i.k];c.onchange=()=>set(c.checked?1:0)}
+  else if(i.t==='s'){const s=E('select',row);for(const[v,l]of i.o){const p=E('option',s,l);p.value=v}s.value=o[i.k];s.onchange=()=>set(typeof i.o[0][0]==='number'?+s.value:s.value)}
+  else{const f=v=>i.u==='pct'?v+'%':fmt(v,i.u),out=E('output',row,f(+o[i.k])),r=E('input',row);r.type='range';r.min=i.a;r.max=i.b;r.step=i.s;r.value=o[i.k];r.oninput=()=>{out.textContent=f(+r.value);set(+r.value)}}}
+ const rs=E('button',w,'RESTAURAR PADRÃO');rs.type='button';rs.className='rs';rs.onclick=()=>{CFG=fresh();saveCfg();applyCfg();applyGfx();draw(box)}}
+buildCfg=()=>draw($('cfgbox'));
+const rst=$('rst');if(rst)rst.style.display='none';
+/* menu dentro do jogo (aba CONFIG) */
+new MutationObserver(()=>{const b=document.querySelector('#fm .body'),t=document.querySelector('#fm .tab.on');if(b&&t&&t.textContent==='CONFIG'&&!b.querySelector('.cfgx'))draw(b)}).observe(document.body,{childList:true,subtree:true});
+
+addEventListener('load',()=>{applyGfx();setTimeout(applyGfx,3000)});
+})();
+</script>
+</body></html>
