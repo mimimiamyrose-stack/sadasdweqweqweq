@@ -147,7 +147,7 @@ C.populate=(c,P,r)=>{const D=P.d,lm=P.lm,rr=C.RN(c.cx,c.cz,99),N=Math.round(NCOU
  if(!lm&&rr()<patrol){const n=1+(rr()<.4?1:0)+(D=='industrial'&&rr()<.3?1:0);for(let i=0;i<n;i++){const p=freeXZ(2);if(p)C.spawnRobot(c,pick(rr,['vigia','vigia','atirador','cao','executor'].slice(0,D=='tower'||D=='industrial'?5:4)),p[0],p[1],{pol:1})}}
  if(D=='ruins'&&!lm&&rr()<.35){const p=freeXZ(2);if(p)C.spawnRobot(c,'cao',p[0],p[1],{pol:0})}
  /* carros estacionados */
- if(C.parkCar){const nc=rr()<.45?1+(rr()<.4?1:0):0;for(let i=0;i<nc;i++){const side=rr()<.5,x=side?2.2+rr()*1.4:41-rr()*1.4,z=9+rr()*26;C.parkCar(c,x,z,(side?0:Math.PI)+(rr()-.5)*.08,rr()<.5?'old':'hover')}}
+ if(C.parkCar){const nc=rr()<.14?1:0;for(let i=0;i<nc;i++){const side=rr()<.5,x=side?3.9+rr()*.4:40.1-rr()*.4,z=9+rr()*26;C.parkCar(c,x,z,(side?Math.PI:0)+(rr()-.5)*.08,rr()<.5?'old':'hover')}}
  /* armas no chão ocasionais */
  if(rr()<.12&&typeof pk=='function'){const p=freeXZ(1);if(p)pk(c,c.ox+p[0],1.1,c.oz+p[1],rr()*154|0)}
 };

@@ -71,7 +71,7 @@ C.reply=(n,txt)=>{const d=n.def,att=ATT[d.style]||'c',it=C.intentOf(txt);n.rel=n
  if(it=='food'&&d.food){R.act='food';line='Sopa quente, 8 drox. Quer?'}
  if(!line&&it=='name'&&d.bio&&Math.random()<.5)line=fill(pick(L.name[att]),n)+' '+pick(d.bio);
  if(!line&&(it=='rumor'||it=='city')&&C.Q&&C.Q.rumor&&Math.random()<.5){const r=C.Q.rumor(n);if(r)line=r}
- if(!line){const k=it||'fall';const pool=L[k]?L[k][att]||L[k].c:L.fall.c;line=fill(pick(pool),n)}
+ if(!line){const k=it||'fall';const pool=L[k]?L[k][att]||L[k].c:L.fall.c;line=(C.fala&&C.fala(n,it))||fill(pick(pool),n)}
  if(d.bio&&!it&&Math.random()<.25)line=pick(d.bio);
  R.text=sty(n,line);if(C.Q&&C.Q.onTalk&&!R.act){const t=C.Q.onTalk(n,it);if(t){R.text=t}}return R};
 /* ---------- voz ---------- */
