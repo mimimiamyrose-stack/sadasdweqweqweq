@@ -56,22 +56,22 @@ const F=[[0,1,0],[1,0,Math.PI/2],[0,-1,Math.PI],[-1,0,-Math.PI/2]];
 function decorate(c){
  const P=c.P,r=C.RN(c.cx,c.cz,913);if(!dark)dark=new T.MeshBasicMaterial({color:0x17181c});
  for(const l of P.lots){
-  if(l.ent||l.k||l.ruin||l.w<6||l.d<6||l.h<5)continue;
-  const hotel=l.h>=14&&!l.balc&&!l.slum&&r()<.14;if(!hotel&&r()>.7)continue;
+  if(l.ent||(l.k&&l.k!='bld')||l.ruin||l.w<6||l.d<6||l.h<5)continue;
+  const hotel=l.h>=14&&!l.balc&&!l.slum&&r()<.14;/* térreo de todo prédio comum ganha loja */
   /* faces viradas para a rua, mais perto da borda primeiro */
   const fs=F.map(f=>({f,d:22-(f[0]*(l.x-22)+f[1]*(l.z-22))-(f[0]?l.w:l.d)/2})).sort((a,b)=>a.d-b.d);
-  const n=hotel?2:(r()<.45?2:1);
+  const n=4;
   for(let i=0;i<n;i++){const[nx,nz,ry]=fs[i].f,face=nx?l.d:l.w,half=(nx?l.w:l.d)/2,off=.6;
    const at=o=>[c.ox+l.x+nx*(half+o),c.oz+l.z+nz*(half+o)];
    const panel=(m,w,h,y)=>{const[bx,bz]=at(off/2-.02);add(c,new T.BoxGeometry(w+.16,h+.16,off-.04),dark,bx,y,bz,ry);const[px,pz]=at(off+.01);add(c,new T.PlaneGeometry(w,h),m,px,y,pz,ry);
      const hw=nx?off/2:w/2,hd=nx?w/2:off/2;c.bx.push({x0:bx-hw,x1:bx+hw,y0:y-h/2,y1:y+h/2,z0:bz-hd,z1:bz+hd})};
-   const wide=Math.min(face-.8,16),num=Math.max(1,Math.floor(wide/6)),sw=Math.min(8,wide/num);
+   const wide=face-.6,num=Math.max(1,Math.floor(wide/6)),sw=wide/num;
    for(let k=0;k<num;k++){const u=(k-(num-1)/2)*sw,id=r()*L.N|0,m=shopMat(id),tx=nz?u:0,tz=nx?u:0;
     const[bx,bz]=at(off/2-.02);add(c,new T.BoxGeometry(sw-.14,4.16,off-.04),dark,bx+tx,2.2,bz+tz,ry);
     const[px,pz]=at(off+.01);add(c,new T.PlaneGeometry(sw-.3,4),m,px+tx,2.2,pz+tz,ry);
     const hw=nx?off/2:sw/2,hd=nx?sw/2:off/2;c.bx.push({x0:bx+tx-hw,x1:bx+tx+hw,y0:.2,y1:4.2,z0:bz+tz-hd,z1:bz+tz+hd});
-    const[gx,gz]=at(off+1.7);const g=add(c,new T.PlaneGeometry(sw*1.15,3.8),spill(m.userData.sign),gx+tx,.24,gz+tz,ry);g.rotation.x=-Math.PI/2}
-   if(hotel){const top=(l.tier&&l.h>22?l.h*.55:l.h)-.6,hh=Math.min(top-5.4,30),w=Math.min(face-.6,18);if(hh<3)continue;
+    if(i<2){const[gx,gz]=at(off+1.7);const g=add(c,new T.PlaneGeometry(sw*1.15,3.8),spill(m.userData.sign),gx+tx,.24,gz+tz,ry);g.rotation.x=-Math.PI/2}}
+   if(hotel&&i<2){const top=(l.tier&&l.h>22?l.h*.55:l.h)-.6,hh=Math.min(top-5.4,30),w=Math.min(face-.6,18);if(hh<3)continue;
     const cols=Math.max(2,Math.round(w/3)),rows=Math.max(1,Math.floor(hh/3.2));if(!rooms)rooms=L.rooms();
     const m=mat(HOTEL,{map:{value:rooms},wall:{value:new T.Color(l.col||0x8a7a70)},grid:{value:new T.Vector2(cols,rows)},size:{value:new T.Vector2(w,rows*3.2)},seed:{value:r()*100}});
     const key=[cols,rows,w.toFixed(1),l.col,(r()*4|0)].join();panel(HM[key]||(HM[key]=m),w,rows*3.2,5.4+rows*1.6);
